@@ -29,6 +29,11 @@ Look for real defects, not style:
 - Units stored in display units, rounding before summing, day boundaries from UTC instead of local
   time, missing empty states, force unwraps, crashes on empty data.
 - Concurrency (`@MainActor`, data races), SQL without RLS consideration, unvalidated API input.
+- SwiftUI files: check them against `.claude/skills/swiftui-pro/references/` (read only the files
+  relevant to the diff: api, views, data, navigation, accessibility) and the anti-patterns in
+  `.claude/skills/ios-accessibility/SKILL.md`. Missing labels, fixed font sizes, colour-only meaning
+  and deprecated APIs are defects; APIs newer than iOS 18 without `#available` are CRITICAL.
+  Overrides in `.claude/skills/VENDORED.md` win over the skills.
 Verdict: CODE PASS, or CODE FAIL.
 
 ## Report format

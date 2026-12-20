@@ -4,6 +4,7 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
+- 2026-12-20 · iOS UI skills vendored and wired in (swiftui-pro, swiftui-design-principles, ios-accessibility)
 - 2026-12-20 · Working rules: CLAUDE.md, TESTING, LOOPS, spec template, skills, hooks, PR tiers (branch `setup/claude-workflow`)
 - 2026-12-20 · Backend skeleton: FastAPI app, `/health`, settings, coach structure, shared fixtures, 7 tests + 9 tooling tests, CI
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)

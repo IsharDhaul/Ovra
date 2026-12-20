@@ -5,6 +5,7 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-20 | Vendor three iOS UI skills (swiftui-pro, swiftui-design-principles, ios-accessibility), pinned, wired into plan-review, qa-ios and the reviewer | Install globally; UI/UX Pro Max; impeccable; AvdLee SwiftUI Expert | UI quality matters most to users; these three are native-iOS, MIT, script-free; pinning keeps updates reviewed |
 | 2026-12-20 | Model and effort choices live in docs/LOOPS.md, not CLAUDE.md | In CLAUDE.md; per-skill only | CLAUDE.md loads every session and model names change often |
 | 2026-12-20 | Three PR tiers, decided by `scripts/pr_tier.py`, merges enforced by a hook | Ishar merges everything; Claude merges everything | Small fixes shouldn't wait; risky changes (schema, auth, health data, product rules) always get a human |
 | 2026-12-20 | Own small project skills (plan-review, investigate, qa-ios, review, ship, retro) adapted from gstack and Superpowers | Install gstack; install Superpowers | Both add global hooks, many skills and telemetry; gstack's iOS QA needs a USB device; gstack's own evals found /investigate no better than a plain prompt |

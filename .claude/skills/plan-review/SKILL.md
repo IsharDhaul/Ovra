@@ -22,7 +22,11 @@ write no code.
    lowest layer that can prove it (OvraCore before app before UI test). Tests need fixtures from
    fixtures/ or a new fixture the spec names.
 5. Design pass (if the feature has screens): each screen matches DESIGN.md, has every state, works at
-   Dynamic Type XXL and in dark mode, and the QA steps screenshot each screen.
+   Dynamic Type XXL and in dark mode, and the QA steps screenshot each screen. Check the screen plan
+   against the swiftui-design-principles skill (one clear focal point per screen, few type sizes,
+   spacing on the 4/8 grid, semantic colour, short copy) and the ios-accessibility skill (every control
+   has a label, nothing relies on colour alone, numbers read sensibly in VoiceOver, e.g. "1,850 of
+   2,400 calories"). Add any gap as an acceptance criterion or a QA step.
 6. Scope pass: is anything here really a later feature? Move it to Out of scope. Is the feature
    bigger than one PR (~800 changed lines)? Propose a split.
 7. Tier: work it out from the paths the plan touches (see CLAUDE.md tiers). Write it in the spec.

@@ -78,6 +78,13 @@ committed → minimal code to pass (logic in OvraCore first, UI last) → refact
 review → ship. Tier 3 waits for Ishar's okay on the spec before the branch starts.
 Swift conventions: docs/SWIFT.md.
 
+## UI work
+UI quality decides whether people stay, so every screen uses three vendored skills (pinned; overrides in
+`.claude/skills/VENDORED.md`): `swiftui-pro` while writing and reviewing SwiftUI,
+`swiftui-design-principles` for spacing, type and colour, `ios-accessibility` for VoiceOver and
+Dynamic Type. DESIGN.md decides the look; text always uses Dynamic Type styles; iOS 18 stays the
+target, newer APIs go behind `if #available`. Every screen is QA'd at Dynamic Type XXL and in dark mode.
+
 ## Goal loops
 Run substantial work as `/goal`: one measurable end state, the command that proves it, what must not
 change, a turn limit. Templates and the Phase 1 goals are in docs/LOOPS.md; read it before starting

@@ -21,6 +21,11 @@ aren't available, say so and stop; don't fake QA with unit tests.
    targets, nothing that looks like a placeholder.
 5. Repeat the variants the spec lists: kg and lb, Dynamic Type XXL, dark mode (`set_sim_appearance`),
    new user, offline if the feature syncs.
+   Accessibility pass on every screen (ios-accessibility skill): `snapshot_ui` shows a meaningful label
+   on every control and number (no "button", no raw SF Symbol names, no unlabeled images); reading
+   order makes sense; nothing is clipped or truncated at the largest size; tap targets are at least
+   44×44 pt; meaning never depends on colour alone. Visual pass (swiftui-design-principles skill):
+   one focal point, consistent spacing and type, semantic colours that hold up in dark mode.
 6. Every problem becomes a docs/BUGS.md entry (status open, found by qa-ios, exact steps,
    screenshot path). Don't fix bugs inside this skill.
 
