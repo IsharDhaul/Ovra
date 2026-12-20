@@ -1,0 +1,69 @@
+{
+  "_about": "Synthetic intermediate lifter used by backend and OvraCore tests. Not a real person. Values are chosen to hit known risks: lb display, a log after midnight, a DST week, both HRV kinds.",
+  "profile": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "birth_date": "2003-05-14",
+    "sex": "male",
+    "height_cm": 180.0,
+    "goal": "cut",
+    "experience": "intermediate",
+    "display_units": "lb",
+    "time_zone": "America/New_York",
+    "locale": "en_US"
+  },
+  "weigh_ins": [
+    {"date": "2026-11-02", "weight_kg": 84.4},
+    {"date": "2026-11-03", "weight_kg": 84.1},
+    {"date": "2026-11-04", "weight_kg": 84.6},
+    {"date": "2026-11-05", "weight_kg": 83.9},
+    {"date": "2026-11-06", "weight_kg": 83.8},
+    {"date": "2026-11-07", "weight_kg": 84.2},
+    {"date": "2026-11-08", "weight_kg": 83.6},
+    {"date": "2026-11-09", "weight_kg": 83.5},
+    {"date": "2026-11-10", "weight_kg": 83.7},
+    {"date": "2026-11-11", "weight_kg": 83.2},
+    {"date": "2026-11-12", "weight_kg": 83.3},
+    {"date": "2026-11-13", "weight_kg": 83.0},
+    {"date": "2026-11-14", "weight_kg": 82.9},
+    {"date": "2026-11-15", "weight_kg": 83.1}
+  ],
+  "food_logs": [
+    {"id": "f-0001", "logged_at": "2026-11-10T12:15:00-05:00", "meal": "lunch", "source": "usda_fdc", "food_id": "fdc:171077", "name": "Chicken breast, roasted", "grams": 200.0},
+    {"id": "f-0002", "logged_at": "2026-11-10T19:40:00-05:00", "meal": "dinner", "source": "open_food_facts", "barcode": "0012345678905", "name": "Greek yogurt, plain nonfat", "grams": 170.0},
+    {"id": "f-0003", "logged_at": "2026-11-11T00:30:00-05:00", "meal": "snack", "source": "usda_fdc", "food_id": "fdc:173944", "name": "Banana, raw", "grams": 118.0, "_note": "after midnight: belongs to 2026-11-11 by default; the user may move it"},
+    {"id": "f-0004", "logged_at": "2026-11-11T08:00:00-05:00", "meal": "breakfast", "source": "quick_add", "kcal": 450, "protein_g": 30, "carbs_g": 50, "fat_g": 12}
+  ],
+  "workouts": [
+    {
+      "id": "w-0001",
+      "started_at": "2026-11-09T17:30:00-05:00",
+      "template": "Push",
+      "sets": [
+        {"exercise": "barbell_bench_press", "weight_kg": 102.06, "reps": 8, "rir": 2, "tag": "working"},
+        {"exercise": "barbell_bench_press", "weight_kg": 102.06, "reps": 7, "rir": 1, "tag": "working"},
+        {"exercise": "barbell_bench_press", "weight_kg": 102.06, "reps": 6, "rir": 1, "tag": "working"},
+        {"exercise": "dumbbell_shoulder_press", "weight_kg": 27.22, "reps": 10, "rir": 2, "tag": "working"}
+      ]
+    },
+    {
+      "id": "w-0002",
+      "started_at": "2026-11-12T17:45:00-05:00",
+      "template": "Push",
+      "sets": [
+        {"exercise": "barbell_bench_press", "weight_kg": 102.06, "reps": 9, "rir": 2, "tag": "working"},
+        {"exercise": "barbell_bench_press", "weight_kg": 102.06, "reps": 8, "rir": 1, "tag": "working"},
+        {"exercise": "barbell_bench_press", "weight_kg": 102.06, "reps": 8, "rir": 1, "tag": "working"}
+      ]
+    }
+  ],
+  "_units_note": "102.06 kg is 225 lb; 27.22 kg is 60 lb. Round trips must show 225 and 60 again.",
+  "sleep": [
+    {"source": "apple_health", "start": "2026-11-09T23:40:00-05:00", "end": "2026-11-10T07:05:00-05:00", "_counts_on": "2026-11-10"},
+    {"source": "apple_health", "start": "2026-11-01T23:30:00-04:00", "end": "2026-11-02T07:00:00-05:00", "_counts_on": "2026-11-02", "_note": "spans the DST change: 8.5 h in bed, not 7.5"}
+  ],
+  "hrv": [
+    {"source": "apple_health", "metric": "sdnn", "date": "2026-11-10", "ms": 48.0},
+    {"source": "whoop", "metric": "rmssd", "date": "2026-11-10", "ms": 71.0},
+    {"source": "oura", "metric": "rmssd", "date": "2026-11-10", "ms": 66.0}
+  ]
+}

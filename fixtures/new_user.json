@@ -1,0 +1,19 @@
+{
+  "_about": "Brand-new user who finished onboarding and has logged nothing. Every screen and calculation must handle empty data without crashing, dividing by zero or showing 0 as if it were measured.",
+  "profile": {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "birth_date": "1999-08-21",
+    "sex": "female",
+    "height_cm": 170.0,
+    "goal": "maintain",
+    "experience": "intermediate",
+    "display_units": "kg",
+    "time_zone": "Europe/Berlin",
+    "locale": "de_DE"
+  },
+  "weigh_ins": [],
+  "food_logs": [],
+  "workouts": [],
+  "sleep": [],
+  "hrv": []
+}

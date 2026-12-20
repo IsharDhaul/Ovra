@@ -1,0 +1,21 @@
+# Decisions
+
+One entry per decision, newest first. Never rewrite an old entry; if a decision changes, add a new
+one that says which it replaces.
+
+| Date | Decision | Options considered | Why |
+|---|---|---|---|
+| 2026-12-20 | Model and effort choices live in docs/LOOPS.md, not CLAUDE.md | In CLAUDE.md; per-skill only | CLAUDE.md loads every session and model names change often |
+| 2026-12-20 | Three PR tiers, decided by `scripts/pr_tier.py`, merges enforced by a hook | Ishar merges everything; Claude merges everything | Small fixes shouldn't wait; risky changes (schema, auth, health data, product rules) always get a human |
+| 2026-12-20 | Own small project skills (plan-review, investigate, qa-ios, review, ship, retro) adapted from gstack and Superpowers | Install gstack; install Superpowers | Both add global hooks, many skills and telemetry; gstack's iOS QA needs a USB device; gstack's own evals found /investigate no better than a plain prompt |
+| 2026-12-20 | MobileBuildMCP (formerly XcodeBuildMCP) for simulator build, test and UI driving, telemetry off | gstack /ios-qa (real device); Apple's Xcode MCP only | Works with the simulator, structured output, taps and screenshots |
+| 2026-12-20 | Swift Testing for logic, XCUITest for a few flows, pytest for the backend | XCTest everywhere | Swift Testing is the current standard; UI tests are slow so kept few |
+| 2026-12-20 | Minimum iOS 18 while building; revisit before launch | iOS 26 only | Covers more devices; newest APIs not needed yet |
+| 2026-12-20 | Plain Xcode project with synchronized folders + `OvraCore` Swift package | XcodeGen; Tuist | No generator to learn; agents never edit project.pbxproj; logic tests run in seconds without a simulator |
+| 2026-12-20 | Python (FastAPI + SQLAlchemy) backend, at least while prototyping | Swift (Vapor); TypeScript | Fast to prototype; good AI and data tooling |
+| 2026-12-20 | Supabase (Postgres with row-level security) | Firebase | Relational data fits food and training logs; RLS gives per-user access rules in the database |
+| 2026-12 | One coach the user talks to; training, nutrition, recovery and cross-domain specialists behind it; suggest-and-approve | Several user-facing agents; fully automatic changes | Simpler for users; keeps them in control of their plan |
+| 2026-12 | AI and wearable calls go through the backend | Direct from the app | Keys never ship in the app binary |
+| 2026-12 | Free food data: USDA FoodData Central first, Open Food Facts for barcodes; review paid options before launch | FatSecret, Nutritionix | No cost while building |
+| 2026-12 | US market, ages 16–32, under-18s allowed with a 300 kcal deficit cap | 18+ only | Target community includes high-school lifters |
+| 2026-12 | Native Swift/SwiftUI, iOS only | React Native, Flutter | HealthKit depth and feel; one platform to start |
