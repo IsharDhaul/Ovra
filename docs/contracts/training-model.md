@@ -1,11 +1,11 @@
-# Training data model (contract) · DRAFT
+# Training data model (contract)
 
 The shapes of training data, shared by OvraCore (Swift), the backend (Python) and Supabase.
 Lanes B and C build against this file, so changes after it is merged need a new version entry at
 the bottom and a bump of `OvraCore.version`. Field names are `snake_case` in JSON and SQL,
 `camelCase` in Swift.
 
-Status: **draft**. Items marked ❓ wait for Ishar's answer.
+Status: **agreed 2026-12-20** (all questions answered by Ishar).
 
 ## Rules for every record
 - **IDs** are UUIDs generated on the phone (lowercase strings), so offline logs sync without
@@ -92,7 +92,7 @@ then added weight going up, on one continuous line. With no weigh-in yet, PRs us
 
 ## User training settings
 `display_units` (kg/lb) · `default_rest_seconds` · `default_switch_rest_seconds` · `default_progression_rule` · `e1rm_formula`
-(epley/brzycki) · `available_dumbbells` (for `next_available` steps) · ❓ Q3 for template edits.
+(epley/brzycki) · `available_dumbbells` (for `next_available` steps).
 
 ## Open questions
 1. ✅ **Bodyweight exercises:** log added weight only (0 = bodyweight); assistance is negative weight;
@@ -100,8 +100,8 @@ then added weight going up, on one continuous line. With no weigh-in yet, PRs us
 2. ✅ **One-arm/one-leg exercises:** each side is its own set (left and right share a position);
    progression, PRs and 1RM are tracked per side (decided 2026-12-20). The logger row design is
    being explored separately.
-3. ❓ **Changing a workout that came from a template** (swapping an exercise, adding a set): ask
-   "update the template too?" at the end, like Strong, or never touch the template?
+3. ✅ **Changing a workout that came from a template:** at the end of the workout, if it differs from
+   its template, Ovra asks "Update the template too?" (yes / no). The template never changes silently.
 
 ## Versions
-- 0.1.0 · 2026-12-20 · first draft
+- 0.1.0 · 2026-12-20 · first version: bodyweight load with negative assistance, per-side sets with switch rest, template update prompt
