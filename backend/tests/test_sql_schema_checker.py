@@ -243,6 +243,7 @@ CHILD_KEY = "foreign key (note_id, user_id) references public.notes (id, user_id
         "match full",
         "deferrable",
         "deferrable initially deferred",
+        "initially deferred",
     ],
 )
 def test_checker_flags_foreign_key_options_it_does_not_model(options):
@@ -266,3 +267,16 @@ def test_checker_flags_foreign_key_options_on_a_column_and_in_alter_table():
 )
 def test_checker_accepts_the_foreign_key_options_the_migrations_use(options):
     assert s.statement_problems(child(f"{CHILD_KEY} {options}")) == []
+
+
+# AC28: a grant on some columns only is not a plain table grant, so it is reported, not modelled.
+@pytest.mark.parametrize(
+    "grant",
+    [
+        "grant all (body) on table public.notes to authenticated;",
+        "grant select (body) on table public.notes to anon;",
+        "revoke update (body) on table public.notes from authenticated;",
+    ],
+)
+def test_checker_flags_a_column_level_grant(grant):
+    assert s.statement_problems(schema(GOOD + grant)) != []

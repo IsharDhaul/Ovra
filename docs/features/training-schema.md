@@ -321,10 +321,14 @@ The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py
 
 
 Contract 0.2.0 revision (approved 2026-12-21):
-- [x] AC23 Given a foreign key with an option the checker does not model (`on update` anything but no action, `on delete` anything but cascade or no action, `match full` or `match partial`, `deferrable`, `initially deferred`), when the checker runs, then it reports the key; a key with `on delete cascade` or no option is still accepted → `backend/tests/test_sql_schema_checker.py::test_checker_flags_foreign_key_options_it_does_not_model` · `::test_checker_flags_foreign_key_options_on_a_column_and_in_alter_table` · `::test_checker_accepts_the_foreign_key_options_the_migrations_use`
+- [x] AC23 Given a foreign key with an option the checker does not model (`on update` anything but no action, `on delete` anything but cascade or no action, `match full`, `deferrable`, `initially deferred`; Postgres's parser already rejects `match partial`, so AC1 covers it), when the checker runs, then it reports the key; a key with `on delete cascade` or no option is still accepted → `backend/tests/test_sql_schema_checker.py::test_checker_flags_foreign_key_options_it_does_not_model` · `::test_checker_flags_foreign_key_options_on_a_column_and_in_alter_table` · `::test_checker_accepts_the_foreign_key_options_the_migrations_use`
 - [x] AC24 `exercises` holds custom exercises only: `id` is `uuid` and the primary key; `is_custom` is `not null` and its CHECK reads `is_custom`; every definition column except `based_on_exercise_id` is `not null`; `based_on_exercise_id` allows only a library slug; there is no `rest_seconds`, `switch_rest_seconds` or `progression_rule` column → `backend/tests/test_training_contract.py::test_exercises_holds_only_custom_exercises`
 - [x] AC25 `exercise_settings` has one row per user and exercise: its primary key is exactly `(user_id, exercise_id)`, it has no `id` column, `exercise_id` is `text` with the same slug-or-UUID check as `template_exercises` and `workout_exercises`, and no foreign key other than the owner's → `backend/tests/test_training_contract.py::test_exercise_settings_is_one_row_per_user_and_exercise`
 - [x] AC26 Both muscle columns have a CHECK requiring a one-dimensional array (`array_ndims(…) = 1`; an empty `secondary_muscles` is allowed), and `primary_muscles` has at least one value → `backend/tests/test_training_contract.py::test_muscle_arrays_are_one_dimensional`
+
+Added after the review of the 0.2.0 revision:
+- [x] AC27 Every table's primary key is the one named in the tables above, and each table's foreign keys are exactly the owner key plus, for a child table, the one parent key named above with its on-delete action → `backend/tests/test_training_contract.py::test_keys_are_as_the_spec_names_them`
+- [x] AC28 Given a grant or revoke on some columns only (`grant all (body) on table …`), when the checker runs, then it reports the statement and does not raise → `backend/tests/test_sql_schema_checker.py::test_checker_flags_a_column_level_grant`
 
 Gates: `make test-backend` and `make lint-backend` exit 0; `make pr-tier` prints Tier 3.
 

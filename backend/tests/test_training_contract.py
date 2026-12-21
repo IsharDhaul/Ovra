@@ -365,3 +365,40 @@ def test_muscle_arrays_are_one_dimensional(schema):
     assert " ".join(checks["exercises_secondary_muscles_one_dimension"].split()) == (
         "cardinality(secondary_muscles) = 0 OR array_ndims(secondary_muscles) = 1"
     )
+
+
+# AC27: the keys the spec's tables name. A table that lost its primary key would let a replayed
+# offline sync insert the same row twice (R5); a child key aimed at the wrong parent would still
+# carry user_id and so pass the general child-key guard.
+PRIMARY_KEYS = {
+    "public.profiles": ("user_id",),
+    "public.exercises": ("id",),
+    "public.exercise_settings": ("user_id", "exercise_id"),
+    "public.templates": ("id",),
+    "public.template_exercises": ("template_id", "position"),
+    "public.workouts": ("id",),
+    "public.workout_exercises": ("id",),
+    "public.sets": ("id",),
+}
+OWNER_KEY = s.ForeignKey(("user_id",), "auth.users", ("id",), "cascade")
+PARENT_KEYS = {
+    "public.template_exercises": s.ForeignKey(
+        ("template_id", "user_id"), "public.templates", ("id", "user_id"), "cascade"
+    ),
+    "public.workouts": s.ForeignKey(
+        ("template_id", "user_id"), "public.templates", ("id", "user_id"), "no action"
+    ),
+    "public.workout_exercises": s.ForeignKey(
+        ("workout_id", "user_id"), "public.workouts", ("id", "user_id"), "cascade"
+    ),
+    "public.sets": s.ForeignKey(
+        ("workout_exercise_id", "user_id"), "public.workout_exercises", ("id", "user_id"), "cascade"
+    ),
+}
+
+
+def test_keys_are_as_the_spec_names_them(schema):
+    assert {name: table.primary_key for name, table in schema.tables.items()} == PRIMARY_KEYS
+    for name, table in schema.tables.items():
+        expected = [OWNER_KEY, *([PARENT_KEYS[name]] if name in PARENT_KEYS else [])]
+        assert sorted(table.foreign_keys, key=repr) == sorted(expected, key=repr), name
