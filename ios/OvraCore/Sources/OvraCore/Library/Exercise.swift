@@ -50,8 +50,14 @@ public struct Exercise: Identifiable, Hashable, Sendable {
         case (true, .uuid), (false, .slug): break
         default: throw .idKindMismatch(exercise: exercise)
         }
-        if !isCustom && basedOnExerciseID != nil {
-            throw .basedOnNotAllowed(exercise: exercise)
+        if let base = basedOnExerciseID {
+            if !isCustom {
+                throw .basedOnNotAllowed(exercise: exercise)
+            }
+            // Only library exercises (slugs) can be a base; a custom one never can.
+            if base.kind != .slug {
+                throw .unknownBase(base.rawValue)
+            }
         }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {

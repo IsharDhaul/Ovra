@@ -125,6 +125,15 @@ import Testing
         }
     }
 
+    @Test func bodyweightEquipmentOverrideOnABaseDefaultsToBodyweightLoad() throws {
+        let exercise = try CustomExercise.make(
+            id: uuid, name: "Deficit push-up",
+            basedOn: try #require(ExerciseID("barbell_bench_press")), equipment: .bodyweight,
+            library: library)
+        #expect(exercise.equipment == .bodyweight)
+        #expect(exercise.loadType == .bodyweight)
+    }
+
     @Test func bodyweightEquipmentDefaultsToBodyweightLoad() throws {
         let exercise = try CustomExercise.make(
             id: uuid, name: "Ring dip", primaryMuscles: [.chest, .triceps],

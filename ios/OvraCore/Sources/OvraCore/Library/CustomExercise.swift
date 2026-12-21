@@ -48,7 +48,11 @@ public enum CustomExercise {
         guard let movementPattern = movementPattern ?? base?.movementPattern else {
             throw .missingField(exercise: label, field: "movement_pattern")
         }
-        let defaultLoad: LoadType = equipment == .bodyweight ? .bodyweight : .external
+        // Bodyweight equipment means bodyweight load, even when the base was loaded. Other
+        // equipment keeps the base's load type (a pull-up done on an assisted machine is still
+        // bodyweight load).
+        let defaultLoad: LoadType =
+            equipment == .bodyweight ? .bodyweight : (base?.loadType ?? .external)
 
         let exercise = Exercise(
             id: exerciseID,
@@ -57,7 +61,7 @@ public enum CustomExercise {
             secondaryMuscles: secondaryMuscles ?? base?.secondaryMuscles ?? [],
             equipment: equipment,
             movementPattern: movementPattern,
-            loadType: loadType ?? base?.loadType ?? defaultLoad,
+            loadType: loadType ?? defaultLoad,
             isUnilateral: isUnilateral ?? base?.isUnilateral ?? false,
             isCustom: true,
             basedOnExerciseID: baseID

@@ -65,6 +65,15 @@ import Testing
         }
     }
 
+    @Test func customBasedOnACustomExerciseIsRejected() {
+        let otherCustom = "11111111-2222-4333-8444-555555555555"
+        let json = IDKindMismatch.json(
+            id: IDKindMismatch.uuid, isCustom: true, basedOn: "\"\(otherCustom)\"")
+        #expect(throws: ExerciseValidationError.unknownBase(otherCustom)) {
+            try JSONDecoder().decode(Exercise.self, from: Data(json.utf8))
+        }
+    }
+
     @Test func matchingIdKindDecodes() throws {
         let library = try JSONDecoder().decode(
             Exercise.self, from: Data(IDKindMismatch.json(id: "cable_fly", isCustom: false).utf8))
