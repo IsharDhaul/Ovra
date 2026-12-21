@@ -24,7 +24,7 @@ from pglast.stream import RawStream
 OWNER_TEST = "(SELECT auth.uid()) = user_id"
 OWNER_PRIVILEGES = frozenset({"select", "insert", "update"})
 APP_ROLES = frozenset({"anon", "authenticated"})
-SUPPORTED_CONTRACT_VERSION = "0.1.1"
+SUPPORTED_CONTRACT_VERSION = "0.2.0"
 
 _FILENAME = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
 _TYPE_NAMES = {
@@ -264,6 +264,24 @@ def _add_constraint(
             label = constraint.conname or f"<unnamed {len(table.checks) + 1}>"
             table.checks[label] = _sql(constraint.raw_expr) or ""
         case ConstrType.CONSTR_FOREIGN:
+            # The model keeps a key's columns and its on-delete action, nothing else. Any other
+            # option changes what the key does (a deferred key is not checked until commit;
+            # `set null` or `on update cascade` rewrites the child row), so it is reported.
+            options = [
+                label
+                for label, modelled in (
+                    ("on delete", constraint.fk_del_action in ("a", "c")),
+                    ("on update", constraint.fk_upd_action == "a"),
+                    ("match", constraint.fk_matchtype == "s"),
+                    ("deferrable", not (constraint.deferrable or constraint.initdeferred)),
+                )
+                if not modelled
+            ]
+            if options:
+                schema.statements.append(
+                    f"{file}: {table.name} has a foreign key with options the checker does not "
+                    f"model ({', '.join(options)}); only `on delete cascade` is known"
+                )
             if constraint.pktable.schemaname is None:
                 schema.statements.append(
                     f"{file}: {table.name} must name the schema of the table it references "
@@ -533,7 +551,7 @@ def load_contract(text: str) -> Contract:
         )
 
     fields: dict[str, tuple[str, ...]] = {}
-    for entity in ("Exercise", "ProgressionRule", "Template", "Workout", "Set"):
+    for entity in ("Exercise", "ExerciseSettings", "ProgressionRule", "Template", "Workout", "Set"):
         rows = [line for line in sections.get(entity, []) if line.startswith("|")]
         fields[entity] = tuple(name for row in rows for name in _IDENT.findall(row.split("|")[1]))
     for entity in ("TemplateExercise", "WorkoutExercise"):

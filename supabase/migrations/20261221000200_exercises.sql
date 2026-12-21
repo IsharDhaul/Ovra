@@ -1,5 +1,5 @@
--- exercises: a user's custom exercises, and their settings for library exercises.
--- Spec: docs/features/training-schema.md. Contract: docs/contracts/training-model.md 0.1.1.
+-- exercises and exercise_settings: a user's custom exercises, and their settings for any exercise.
+-- Spec: docs/features/training-schema.md. Contract: docs/contracts/training-model.md 0.2.0.
 --
 -- Rules every table here follows (backend/tests/test_migrations_static.py enforces them):
 --   * rows belong to one user; row level security lets only that user read or change them
@@ -7,60 +7,37 @@
 --   * no hard deletes: `deleted_at` is a tombstone; only deleting the account removes rows
 --
 -- The exercise library itself is not stored here; ios/OvraCore/Resources/exercises.json is its
--- only source. Two kinds of row, and exercises_custom_or_library allows nothing else:
---   is_custom = true   the user's own exercise: UUID id and the full definition
---   is_custom = false  the user's rest and progression settings for a library exercise:
---                      id is the library slug and the definition columns are all null
--- Because library exercises have no row, exercise_id columns elsewhere carry no foreign key.
+-- only source. Library exercises are not user records, so:
+--   exercises          holds only a user's own (custom) exercises: UUID id, full definition
+--   exercise_settings  holds a user's rest times and progression rule for one exercise,
+--                      library or custom, one row per user and exercise
+-- Because library exercises have no row, exercise_id columns carry no foreign key.
 
 create table public.exercises (
+  id uuid primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
-  id text not null,
   is_custom boolean not null,
-  name text,
-  primary_muscles text[],
-  secondary_muscles text[],
-  equipment text,
-  movement_pattern text,
-  load_type text,
-  is_unilateral boolean,
+  name text not null,
+  primary_muscles text[] not null,
+  secondary_muscles text[] not null,
+  equipment text not null,
+  movement_pattern text not null,
+  load_type text not null,
+  is_unilateral boolean not null,
   based_on_exercise_id text,
-  rest_seconds integer,
-  switch_rest_seconds integer,
-  progression_rule jsonb,
   created_at timestamptz not null,
   updated_at timestamptz not null,
   deleted_at timestamptz,
-  primary key (user_id, id),
-  constraint exercises_id_format check (
-    (is_custom and id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
-    or (not is_custom and id ~ '^[a-z][a-z0-9_]*$')
-  ),
-  constraint exercises_custom_or_library check (
-    (
-      is_custom
-      and name is not null
-      and primary_muscles is not null
-      and cardinality(primary_muscles) >= 1
-      and secondary_muscles is not null
-      and equipment is not null
-      and movement_pattern is not null
-      and load_type is not null
-      and is_unilateral is not null
-    )
-    or (
-      not is_custom
-      and name is null
-      and primary_muscles is null
-      and secondary_muscles is null
-      and equipment is null
-      and movement_pattern is null
-      and load_type is null
-      and is_unilateral is null
-      and based_on_exercise_id is null
-    )
-  ),
+  -- A contract field the phone sends; always true here, so a library exercise can't be stored.
+  constraint exercises_is_custom check (is_custom),
   constraint exercises_name_not_empty check (btrim(name) <> ''),
+  constraint exercises_primary_muscles_not_empty check (cardinality(primary_muscles) >= 1),
+  -- text[] accepts nested arrays such as {{chest,lats}}; these two keep the lists flat.
+  -- array_ndims is null for an empty array, so the empty case is spelled out.
+  constraint exercises_primary_muscles_one_dimension check (array_ndims(primary_muscles) = 1),
+  constraint exercises_secondary_muscles_one_dimension check (
+    cardinality(secondary_muscles) = 0 or array_ndims(secondary_muscles) = 1
+  ),
   constraint exercises_primary_muscles_known check (
     primary_muscles <@ array[
       'chest', 'front_delts', 'side_delts', 'rear_delts', 'triceps', 'biceps', 'forearms',
@@ -88,13 +65,12 @@ create table public.exercises (
     )
   ),
   constraint exercises_load_type_known check (load_type in ('external', 'bodyweight')),
+  -- Always a library slug: a custom exercise can't be based on another custom one.
   constraint exercises_based_on_exercise_id_format
-    check (based_on_exercise_id ~ '^[a-z][a-z0-9_]*$'),
-  constraint exercises_rest_seconds_range check (rest_seconds >= 0),
-  constraint exercises_switch_rest_seconds_range check (switch_rest_seconds >= 0),
-  constraint exercises_progression_rule_object
-    check (jsonb_typeof(progression_rule) = 'object')
+    check (based_on_exercise_id ~ '^[a-z][a-z0-9_]*$')
 );
+
+create index exercises_user_id_idx on public.exercises (user_id);
 
 alter table public.exercises enable row level security;
 
@@ -111,3 +87,42 @@ create policy exercises_update_own on public.exercises
 
 revoke all on table public.exercises from anon, authenticated;
 grant select, insert, update on table public.exercises to authenticated;
+
+-- One row per user and exercise; the contract gives it no id, so the pair is the key.
+-- A missing row or a null column means "the user's default". deleted_at resets the exercise
+-- to the defaults and syncs like an edit, so there is no delete right here either.
+create table public.exercise_settings (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  exercise_id text not null,
+  rest_seconds integer,
+  switch_rest_seconds integer,
+  progression_rule jsonb,
+  created_at timestamptz not null,
+  updated_at timestamptz not null,
+  deleted_at timestamptz,
+  primary key (user_id, exercise_id),
+  constraint exercise_settings_exercise_id_format check (
+    exercise_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    or exercise_id ~ '^[a-z][a-z0-9_]*$'
+  ),
+  constraint exercise_settings_rest_seconds_range check (rest_seconds >= 0),
+  constraint exercise_settings_switch_rest_seconds_range check (switch_rest_seconds >= 0),
+  constraint exercise_settings_progression_rule_object
+    check (jsonb_typeof(progression_rule) = 'object')
+);
+
+alter table public.exercise_settings enable row level security;
+
+create policy exercise_settings_select_own on public.exercise_settings
+  for select to authenticated
+  using ((select auth.uid()) = user_id);
+create policy exercise_settings_insert_own on public.exercise_settings
+  for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+create policy exercise_settings_update_own on public.exercise_settings
+  for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+revoke all on table public.exercise_settings from anon, authenticated;
+grant select, insert, update on table public.exercise_settings to authenticated;

@@ -1,5 +1,5 @@
 -- profiles: one row of training settings per user.
--- Spec: docs/features/training-schema.md. Contract: docs/contracts/training-model.md 0.1.1.
+-- Spec: docs/features/training-schema.md. Contract: docs/contracts/training-model.md 0.2.0.
 --
 -- Rules every table here follows (backend/tests/test_migrations_static.py enforces them):
 --   * rows belong to one user; row level security lets only that user read or change them
