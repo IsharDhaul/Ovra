@@ -1,0 +1,99 @@
+# Phase 1 build plan
+
+The MVP: log workouts, log food, see today. Built in waves of up to three parallel lanes, each lane
+running one `/goal` at a time (templates in docs/LOOPS.md). Every feature still gets its spec from
+`docs/features/_TEMPLATE.md` and a plan-review just before its goal starts, not all up front.
+
+## Decisions that shape this plan (2026-12-20)
+- **Training first, then food.** The target lifters care most about the workout log.
+- **First version is for Ishar only.** No TestFlight yet, so Sign in with Apple, delete/export and
+  the App Store items move to a "before friends" wave. The backend still stores data per user from day one.
+- **Barcode scanning waits.** Food search covers logging until then.
+- **Up to three lanes at once**, each in its own git worktree and branch.
+- **Loops may run overnight** if the goal has a turn limit and the Mac stays awake and plugged in.
+- **Xcode comes later.** Waves 0–1 need only Apple's command line tools (`xcode-select --install`, a few GB).
+
+## Waves at a glance
+| Wave | Needs | Lanes (run in parallel) | Done when |
+|---|---|---|---|
+| 0 Foundations | command line tools | one setup session, no parallel lanes | OvraCore builds, `make test-core` runs, the training data model is agreed |
+| 1 Training logic | command line tools | A training maths · B exercise library and templates · C backend for training | all wave 1 PRs merged, every test green |
+| 2 Training screens | Xcode | D live workout logger · E library, templates and settings screens · F history and charts | Ishar logs a real Push day on his phone |
+| 3 Food | Xcode | G food search backend then diary · H targets and trend weight · I dashboard | a full day of food and training shows on Today |
+| 4 Before friends | Xcode | Sign in with Apple · delete and export · barcode scan | ready for a TestFlight build |
+
+## Wave 0 · Foundations (one session, not parallel)
+Ishar:
+1. Turn on branch protection for `main` (require PRs and the `backend` check).
+2. Run `xcode-select --install` on the Mac. Check that `swift --version` works.
+Claude (branch `chore/ovracore-package`, tier 1):
+3. Create `ios/OvraCore` as a Swift package (Swift 6, iOS 18 / macOS 15 platforms, Swift Testing),
+   with one passing test and the `#filePath` fixture loader. `make test-core` exits 0. Add it to CI.
+Claude + Ishar (branch `docs/training-model`, tier 2):
+4. **Training data model contract** in `docs/contracts/training-model.md`: the shapes of Exercise,
+   Template, Workout and Set (fields, units, IDs, time zone), shared by OvraCore and the backend.
+   Lanes B and C build against it, so it must be merged before wave 1 starts.
+5. Answer the open questions below. They become spec decisions.
+
+## Wave 1 · Training logic (three lanes, no Xcode)
+Lanes only touch their own folders, so they don't conflict. The one shared file is docs/PROGRESS.md:
+each lane edits only its own line under "In progress".
+
+| Lane | Branches, in order | Folders it owns | Tier | Turn limit |
+|---|---|---|---|---|
+| **A · Training maths** | `feat/units` → `feat/prs-and-e1rm` → `feat/next-session-targets` | `ios/OvraCore/Sources/OvraCore/{Units,Progression}/` and their tests | 2 | 25 each |
+| **B · Library and templates (data)** | `feat/exercise-library` → `feat/templates` | `ios/OvraCore/Sources/OvraCore/Library/`, `ios/OvraCore/Resources/exercises.json` | 2 | 25 each |
+| **C · Backend for training** | `feat/training-schema` → `feat/workout-sync` | `supabase/`, `backend/app/` (training parts), `backend/tests/` | **3** (Ishar approves the spec first) | 25 each |
+
+What each delivers:
+- **A** · kg↔lb conversion and plate rounding (R1); estimated 1RM and PR detection after a
+  session; double progression picking next weight and reps in the user's unit. Pure functions,
+  tested against `fixtures/demo_lifter.json`.
+- **B** · A curated starting list of exercises (name, primary and secondary muscles, equipment,
+  movement pattern) as validated JSON, plus a Template type (ordered exercises with target sets and
+  rep range) and the Push/Pull/Legs starter templates. No screens.
+- **C** · Supabase migrations and RLS for profiles, exercises, templates, workouts and sets; a
+  workout sync endpoint that upserts by client UUID so replays never duplicate (R5). A dev-only
+  auth stub for Ishar; real Sign in with Apple waits for wave 4.
+
+## Wave 2 · Training screens (Xcode installed)
+First, one setup session: create `ios/Ovra.xcodeproj` (synchronized folders, iOS 18, Swift Testing)
+and approve MobileBuildMCP. Then three lanes:
+- **D · Live workout logger + rest timer**, the biggest one. Last time's numbers beside each set,
+  next-session targets from lane A.
+- **E · Exercise library, templates and settings/units screens.**
+- **F · History and charts**, plus PRs surfaced after a session.
+Each screen goes through qa-ios (Dynamic Type XXL, dark mode, kg and lb) and the UI skills.
+The local-first store on the phone and sync to lane C's endpoint come with lane D.
+
+## Wave 3 · Food (no barcode)
+- **G · Food search backend** (USDA FoodData Central first, Open Food Facts second, proxied by the
+  backend so keys stay server-side) → food diary → serving editor → quick add → copy a day or meal.
+  The backend part can start during wave 2 because it doesn't need Xcode.
+- **H · Onboarding profile → starting targets** (under-18 rule, tier 3) and **trend weight**.
+- **I · Daily dashboard**, last, because it shows everything else.
+
+## Wave 4 · Before anyone else uses it
+Sign in with Apple, delete account and export data, barcode scan, then a TestFlight build.
+
+## How each lane runs (loop engineering)
+1. **Spec.** Claude drafts `docs/features/<slug>.md`, runs plan-review. Tier 3: Ishar approves.
+2. **Worktree.** `git worktree add ../ovra-<lane> -b feat/<slug> origin/main`, then `claude` in that
+   folder. One terminal tab per lane, named A, B, C.
+3. **Goal.** Paste the feature goal from docs/LOOPS.md with the slug filled in, in auto mode.
+   It writes failing tests first, builds to green, runs review, then ship opens the PR.
+4. **Overnight.** Plug the Mac in and run `caffeinate -dis` in a spare tab, or the Mac sleeps and the
+   loops stop. Turn limits (25 per feature, 15 per bug) stop a stuck loop; it writes up where it got to.
+5. **Morning.** Check docs/PROGRESS.md and the open PRs. Tier 1 PRs are already merged; tier 2 and 3
+   wait for Ishar. Then start the lane's next goal from fresh `origin/main`.
+6. **Clean up.** `git worktree remove ../ovra-<lane>` after its PR merges. Wave 2 worktrees each get
+   their own Xcode build folder, so clear DerivedData when space is tight.
+Models: strong model for specs and tier 3, default for goals, cheaper for docs (docs/LOOPS.md).
+
+## Open questions for Ishar (needed before wave 1 specs)
+1. **Double progression defaults:** rep range (for example 8–12) and weight jump (for example
+   +5 lb upper body, +10 lb lower body) once the top of the range is hit on every set?
+2. **Estimated 1RM formula:** Epley, Brzycki, or show both? And count only sets of 1–10 reps?
+3. **Exercise library size:** a tight starting list (around 80 common lifts) we write ourselves,
+   or import an open database later? Writing our own avoids licence issues.
+4. **RIR:** required on every working set, or optional?

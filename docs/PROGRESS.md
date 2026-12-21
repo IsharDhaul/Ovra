@@ -19,7 +19,8 @@ Keep it short: one line per item, link the spec or PR.
 - DB-backed tests: needs a Supabase project and `supabase start` locally
 
 ## Next
-1. Create `ios/Ovra.xcodeproj` (synchronized folders, iOS 18) and `ios/OvraCore`, wire `make test-core` and `make test-ios`
-2. Write DESIGN.md
-3. Specs, in order: settings-and-units → onboarding-profile → starting-targets → exercise-library → live-workout-logger → next-session-targets → food-search → barcode-scan → food-diary
-4. Supabase project, first migration and RLS (tier 3)
+Phase 1 build plan: docs/PHASE1.md (waves 0–4, three parallel lanes).
+1. Wave 0: branch protection, `xcode-select --install`, `ios/OvraCore` package, training data model contract
+2. Wave 1 lanes: A training maths · B exercise library and templates · C backend for training (tier 3)
+3. Answer the open questions at the end of docs/PHASE1.md before the wave 1 specs
+4. Xcode and DESIGN.md before wave 2
