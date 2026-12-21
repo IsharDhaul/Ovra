@@ -27,6 +27,12 @@ public struct Step: Hashable, Sendable {
         self.unit = unit
     }
 
+    /// For built-in steps already known to be valid: positive values, sizes ascending and unique.
+    init(knownValid kind: Kind, unit: WeightUnit) {
+        self.kind = kind
+        self.unit = unit
+    }
+
     /// The loadable weight closest to `weight`. Halfway values go to the lighter load.
     public func nearest(to weight: Weight) -> LoadableWeight {
         let value = weight.value(in: unit)

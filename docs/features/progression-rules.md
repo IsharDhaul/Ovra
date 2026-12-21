@@ -5,7 +5,7 @@
 | Slug | `progression-rules` |
 | Phase | 1 |
 | Tier | 2 (`ios/OvraCore/Sources/OvraCore/Progression/`, its tests and docs; no `Rules/`, no supabase) |
-| Status | approved (open questions answered by Ishar 2026-12-21) |
+| Status | building (open questions answered by Ishar 2026-12-21) |
 | Branch | `feat/progression-rules` (from `origin/main` at 9e81e7c: `units` #11 and `prs-and-e1rm` #17 merged) |
 
 ## Summary
@@ -138,45 +138,45 @@ public enum ProgressionRuleError: Error, Equatable, Sendable {
 Tests live in `ios/OvraCore/Tests/OvraCoreTests/Progression/ProgressionRuleTests.swift`. Worked
 examples use `fixtures/demo_lifter.json` (lb lifter; bench 225 lb, w-0001 first set 8 reps, w-0002
 first set 9; dumbbell shoulder press 60 lb × 10 in w-0001); other cases build rules and sets in the test.
-- [ ] AC1 Given `ProgressionRule.standard(step:)` with a 2.5 lb per-side step, then it is 5–8 reps,
+- [x] AC1 Given `ProgressionRule.standard(step:)` with a 2.5 lb per-side step, then it is 5–8 reps,
   failure or 1 RIR, add weight at 9, with that step → `ProgressionRuleTests/standardRuleIsFiveToEightFailureOrOneRIRAddAtNine()`
-- [ ] AC2 Given valid rules at the limits (1–1 reps add at 1; 30–30 add at 30; RIR 0 and 4; failure),
+- [x] AC2 Given valid rules at the limits (1–1 reps add at 1; 30–30 add at 30; RIR 0 and 4; failure),
   then each builds → `ProgressionRuleTests/rulesAtTheLimitsAreValid()`
-- [ ] AC3 Given rep_min 0, rep_min 9 > rep_max 8, rep_max 31, RIR −1 or 5, add-at 4 below rep_min 5,
+- [x] AC3 Given rep_min 0, rep_min 9 > rep_max 8, rep_max 31, RIR −1 or 5, add-at 4 below rep_min 5,
   or add-at 31, then building throws the matching `ProgressionRuleError`
   → `ProgressionRuleTests/rulesOutsideTheLimitsAreRejected()`
-- [ ] AC4 Given an lb lifter, then the default step is: barbell and smith machine 2.5 lb per side;
+- [x] AC4 Given an lb lifter, then the default step is: barbell and smith machine 2.5 lb per side;
   machine, cable, bodyweight, band and other 5 lb total; kettlebell the lb list
   → `ProgressionRuleTests/defaultStepsForAnLbLifter()`
-- [ ] AC5 Given a kg lifter, then the default step is: barbell 1.25 kg per side; machine 2.5 kg total;
+- [x] AC5 Given a kg lifter, then the default step is: barbell 1.25 kg per side; machine 2.5 kg total;
   kettlebell the kg list; each in kg, never a converted lb value → `ProgressionRuleTests/defaultStepsForAKgLifterStayInKg()`
-- [ ] AC6 Given dumbbells with available sizes [5, 10, 12.5, 15] lb, then the step is next available
+- [x] AC6 Given dumbbells with available sizes [5, 10, 12.5, 15] lb, then the step is next available
   with those sizes in lb; given [0, −5, NaN, 20], then only 20;
   given nil, [] or [0], then 5–120 lb by 5 (kg lifter: 2.5–50 kg by 2.5)
   → `ProgressionRuleTests/dumbbellStepUsesAvailableSizesElseTheDefaultList()`
-- [ ] AC7 Given an exercise override (6–10, RIR 2, add at 11, 5 lb total), when a lifter default also
+- [x] AC7 Given an exercise override (6–10, RIR 2, add at 11, 5 lb total), when a lifter default also
   exists, then the override applies unchanged → `ProgressionRuleTests/exerciseOverrideWins()`
-- [ ] AC8 Given no override and no lifter default, when the exercise is a barbell lift for an lb
+- [x] AC8 Given no override and no lifter default, when the exercise is a barbell lift for an lb
   lifter, then the rule is the standard rule with 2.5 lb per side → `ProgressionRuleTests/newUserGetsTheStandardRule()`
-- [ ] AC9 Given no override and a lifter default of 8–12, RIR 1, add at 13, when the exercise is a
+- [x] AC9 Given no override and a lifter default of 8–12, RIR 1, add at 13, when the exercise is a
   dumbbell lift, then the rule is 8–12, RIR 1, add at 13 with the dumbbell step, whatever step the
   default was stored with
   → `ProgressionRuleTests/lifterDefaultAppliesWithTheEquipmentsStep()`
-- [ ] AC10 Given the standard rule with a 2.5 lb per-side step, then it encodes to the same JSON object as
+- [x] AC10 Given the standard rule with a 2.5 lb per-side step, then it encodes to the same JSON object as
   `{"rep_min":5,"rep_max":8,"effort":"failure_or_rir","rir_target":1,"add_weight_at_reps":9,"step":{"kind":"per_side","value":2.5,"unit":"lb"}}`
   and decodes back equal; `failure` encodes with no `rir_target`
   → `ProgressionRuleTests/ruleJSONMatchesTheContract()`
-- [ ] AC11 Given JSON with an unknown effort, a missing field, `rir_target` missing on `rir` or
+- [x] AC11 Given JSON with an unknown effort, a missing field, `rir_target` missing on `rir` or
   present on `failure`, an invalid step, or rep_min > rep_max, then decoding throws → `ProgressionRuleTests/invalidRuleJSONFailsToDecode()`
-- [ ] AC12 Given the demo lifter and the standard rule, then bench in w-0001 (first set 8) does not
+- [x] AC12 Given the demo lifter and the standard rule, then bench in w-0001 (first set 8) does not
   call for more weight, bench in w-0002 (first set 9) does, and the shoulder press in w-0001 (10) does
   → `ProgressionRuleTests/demoLifterFirstWorkingSetDecides()`
-- [ ] AC13 Given a session with no working set of the exercise (none at all, or warm-ups only), then
+- [x] AC13 Given a session with no working set of the exercise (none at all, or warm-ups only), then
   it does not call for more weight → `ProgressionRuleTests/noWorkingSetMeansNoIncrease()`
-- [ ] AC14 Given warm-ups of 12 reps first, then working sets of 8, 10, 10, then it does not call
+- [x] AC14 Given warm-ups of 12 reps first, then working sets of 8, 10, 10, then it does not call
   for more weight (the first working set had 8); with working sets 9, 6, 5 it does (later sets don't
   matter) → `ProgressionRuleTests/onlyTheFirstWorkingSetCounts()`
-- [ ] AC15 Given a one-arm exercise with left 9 reps then right 8 reps as first working sets, then
+- [x] AC15 Given a one-arm exercise with left 9 reps then right 8 reps as first working sets, then
   the left side calls for more weight and the right does not → `ProgressionRuleTests/eachSideIsCheckedOnItsOwn()`
 
 ## Out of scope

@@ -4,6 +4,7 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
+- 2026-12-21 · `prs-and-e1rm`: estimated 1RM and PR detection in OvraCore (#17)
 - 2026-12-21 · Merge approvals: `scripts/approve_pr.py` lets Ishar approve tier 2/3 PRs for Claude to merge; hook change in PR description awaits Ishar
 - 2026-12-21 · `units`: kg/lb conversion, rounding to the lifter's step, Step type in OvraCore (#11)
 - 2026-12-20 · Wave 0 done: branch protection, command line tools, OvraCore package (#5), training data model contract (#6)
@@ -14,7 +15,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT1 · `prs-and-e1rm`: built on `feat/prs-and-e1rm` (e1RM, PR detection), PR open for Ishar (tier 2) ([spec](features/prs-and-e1rm.md))
+- WT1 · `progression-rules`: built on `feat/progression-rules` (ProgressionRule type, default rule and steps, per-exercise overrides), PR open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
 - WT2 · exercise-library: 80-exercise library, Exercise types and custom exercises in OvraCore; PR open, waiting for Ishar ([spec](features/exercise-library.md))
 
 ## Blocked
