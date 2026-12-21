@@ -27,7 +27,7 @@ Status: **draft**. Items marked ❓ wait for Ishar's answer.
 | `secondary_muscles` | [Muscle] | may be empty |
 | `equipment` | Equipment | |
 | `movement_pattern` | Pattern | |
-| `load_type` | `external` · `bodyweight_plus` · `assisted` | ❓ Q1 |
+| `load_type` | `external` · `bodyweight` | `bodyweight` for pull-ups, dips, push-ups and their assisted machines |
 | `is_unilateral` | bool | ❓ Q2 |
 | `is_custom` | bool | |
 | `based_on_exercise_id` | slug? | custom only; counts toward the same muscles; history stays separate |
@@ -78,21 +78,24 @@ Steps keep the unit the user chose (2.5 **lb**), so a lb lifter never gets 227.6
 | `id` | UUID | |
 | `position` | int | order within the exercise |
 | `kind` | `warmup` · `working` | drop and failure tags come in Phase 2 |
-| `weight_kg` | number? | the load on the bar or machine; meaning for bodyweight: ❓ Q1 |
+| `weight_kg` | number? | `external`: the load on the bar or machine. `bodyweight`: added weight only, so 0 = bodyweight, +9.07 = a 20 lb belt, and **negative = assistance** (−18.14 = 40 lb assisted) |
 | `reps` | int | |
 | `rir` | int? | 0–4 (4 means 4+); null = not logged |
 | `side` | `left` · `right` · null | ❓ Q2 |
 | `completed_at` | instant? | set when ticked done; starts the rest timer |
 
 PRs and estimated 1RM use only `working` sets with 1–10 reps (Epley by default).
+**Bodyweight exercises** use effective load = latest weigh-in on or before the workout + `weight_kg`
+(so assistance counts as negative). Progress on an assisted pull-up shows as the assistance going down,
+then added weight going up, on one continuous line. With no weigh-in yet, PRs use reps only.
 
 ## User training settings
 `display_units` (kg/lb) · `default_rest_seconds` · `default_progression_rule` · `e1rm_formula`
 (epley/brzycki) · `available_dumbbells` (for `next_available` steps) · ❓ Q3 for template edits.
 
 ## Open questions
-1. ❓ **Bodyweight exercises** (pull-ups, dips): log added weight only (0 = bodyweight, +20 lb
-   belt), and use the latest weigh-in for 1RM? Assisted machines as negative weight?
+1. ✅ **Bodyweight exercises:** log added weight only (0 = bodyweight); assistance is negative weight;
+   effective load uses the latest weigh-in (decided 2026-12-20).
 2. ❓ **One-arm/one-leg exercises:** log each side as its own set, or one set with reps for both sides?
 3. ❓ **Changing a workout that came from a template** (swapping an exercise, adding a set): ask
    "update the template too?" at the end, like Strong, or never touch the template?
