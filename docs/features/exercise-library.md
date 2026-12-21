@@ -5,7 +5,7 @@
 | Slug | `exercise-library` |
 | Phase | 1 (wave 1, Worktree 2) |
 | Tier | 2 (OvraCore `Library/`, its resource, `Package.swift`, tests, docs; nothing under `Rules/`, `supabase/` or `.claude/`) |
-| Status | approved (Ishar's answers, 2026-12-20) |
+| Status | in review (approved by Ishar's answers, 2026-12-20) |
 | Branch | `feat/exercise-library` |
 
 ## Summary
@@ -93,48 +93,48 @@ Tests live in `ios/OvraCore/Tests/OvraCoreTests/Library/`. Bad-data cases use in
 test, not fixtures (fixtures are people).
 
 Bundled library
-- [ ] AC1 Given the bundled resource, when `ExerciseLibrary.bundled()` loads it, then it succeeds
+- [x] AC1 Given the bundled resource, when `ExerciseLibrary.bundled()` loads it, then it succeeds
   with 75–85 exercises → `OvraCoreTests/ExerciseLibraryTests/bundledLibraryLoadsAboutEightyExercises()`
-- [ ] AC2 Every id is unique and is a slug → `OvraCoreTests/ExerciseLibraryTests/bundledIdsAreUniqueSlugs()`
-- [ ] AC3 Every name is non-empty and unique, ignoring case and diacritics → `OvraCoreTests/ExerciseLibraryTests/bundledNamesAreUnique()`
-- [ ] AC4 Every exercise has at least one primary muscle, no muscle listed twice, and no muscle in
+- [x] AC2 Every id is unique and is a slug → `OvraCoreTests/ExerciseLibraryTests/bundledIdsAreUniqueSlugs()`
+- [x] AC3 Every name is non-empty and unique, ignoring case and diacritics → `OvraCoreTests/ExerciseLibraryTests/bundledNamesAreUnique()`
+- [x] AC4 Every exercise has at least one primary muscle, no muscle listed twice, and no muscle in
   both primary and secondary → `OvraCoreTests/ExerciseLibraryTests/everyExerciseHasPrimaryMusclesAndNoOverlap()`
-- [ ] AC5 Every Muscle is a primary muscle somewhere; every Equipment and MovementPattern is used,
+- [x] AC5 Every Muscle is a primary muscle somewhere; every Equipment and MovementPattern is used,
   except an explicit exemption list in the test (`carry` only) → `OvraCoreTests/ExerciseLibraryTests/libraryCoversEveryMuscleEquipmentAndPattern()`
-- [ ] AC6 Equipment `bodyweight` always means load type `bodyweight`; `pull_up`, `chin_up`, `dip`,
+- [x] AC6 Equipment `bodyweight` always means load type `bodyweight`; `pull_up`, `chin_up`, `dip`,
   `push_up`, `machine_assisted_pull_up`, `machine_assisted_dip` are `bodyweight` → `OvraCoreTests/ExerciseLibraryTests/bodyweightAndAssistedLiftsUseBodyweightLoad()`
-- [ ] AC7 Every library entry has `isCustom == false` and nil `basedOnExerciseID` → `OvraCoreTests/ExerciseLibraryTests/libraryEntriesCarryNoUserSettings()`
-- [ ] AC8 Every exercise slug used in `fixtures/*.json` exists in the library → `OvraCoreTests/ExerciseLibraryTests/fixtureExerciseSlugsExistInLibrary()`
-- [ ] AC9 Every slug in `Tests/OvraCoreTests/Support/shipped_exercise_slugs.txt` exists in the
+- [x] AC7 Every library entry has `isCustom == false` and nil `basedOnExerciseID` → `OvraCoreTests/ExerciseLibraryTests/libraryEntriesCarryNoUserSettings()`
+- [x] AC8 Every exercise slug used in `fixtures/*.json` exists in the library → `OvraCoreTests/ExerciseLibraryTests/fixtureExerciseSlugsExistInLibrary()`
+- [x] AC9 Every slug in `Tests/OvraCoreTests/Support/shipped_exercise_slugs.txt` exists in the
   library (the file starts as this PR's 80 slugs) → `OvraCoreTests/ExerciseLibraryTests/everyShippedSlugStillExists()`
-- [ ] AC10 The file's entries are sorted by id → `OvraCoreTests/ExerciseLibraryTests/libraryFileIsSortedById()`
+- [x] AC10 The file's entries are sorted by id → `OvraCoreTests/ExerciseLibraryTests/libraryFileIsSortedById()`
 
 Validation of library JSON
-- [ ] AC11 Given an entry with `"primary_muscles": ["pecs"]`, when loaded, then it throws an error
+- [x] AC11 Given an entry with `"primary_muscles": ["pecs"]`, when loaded, then it throws an error
   naming the entry's id and the value `pecs` → `OvraCoreTests/LibraryValidationTests/unknownEnumValueIsRejectedNamingTheExercise()`
-- [ ] AC12 Given an entry with an extra or misspelt key, when loaded, then it throws naming the key → `OvraCoreTests/LibraryValidationTests/unknownKeyIsRejected()`
-- [ ] AC13 Each of these is rejected with its own error case: duplicate id, duplicate name, id that
+- [x] AC12 Given an entry with an extra or misspelt key, when loaded, then it throws naming the key → `OvraCoreTests/LibraryValidationTests/unknownKeyIsRejected()`
+- [x] AC13 Each of these is rejected with its own error case: duplicate id, duplicate name, id that
   isn't a slug, empty `primary_muscles`, muscle in both lists, equipment `bodyweight` with load
   `external`, missing required field → `OvraCoreTests/LibraryValidationTests/invalidEntryIsRejected(_:)` (parameterised)
-- [ ] AC14 `exercise(id: "barbell_bench_press")` returns the bench press; an unknown id returns nil → `OvraCoreTests/ExerciseLibraryTests/lookupByIdReturnsExerciseOrNil()`
+- [x] AC14 `exercise(id: "barbell_bench_press")` returns the bench press; an unknown id returns nil → `OvraCoreTests/ExerciseLibraryTests/lookupByIdReturnsExerciseOrNil()`
 
 Encoding (shared with the backend)
-- [ ] AC15 An `Exercise` encodes with exactly the contract 0.2.0 snake_case keys (`id, name,
+- [x] AC15 An `Exercise` encodes with exactly the contract 0.2.0 snake_case keys (`id, name,
   primary_muscles, secondary_muscles, equipment, movement_pattern, load_type, is_unilateral,
   is_custom, based_on_exercise_id`; null encoded as null) and decodes back equal → `OvraCoreTests/ExerciseCodingTests/encodesContractKeysAndRoundTrips()`
 
 Custom exercises
-- [ ] AC16 Given a name and attributes and no base, when made, then the id is the given UUID in
+- [x] AC16 Given a name and attributes and no base, when made, then the id is the given UUID in
   lowercase, `isCustom` is true and `basedOnExerciseID` is nil → `OvraCoreTests/CustomExerciseTests/customExerciseHasLowercaseUUIDAndIsCustom()`
-- [ ] AC17 Given base `barbell_bench_press`, when made without other attributes, then muscles,
+- [x] AC17 Given base `barbell_bench_press`, when made without other attributes, then muscles,
   equipment, pattern, load type and unilateral are copied from the base, the id is its own, and
   `basedOnExerciseID == "barbell_bench_press"` → `OvraCoreTests/CustomExerciseTests/basedOnCopiesBaseAttributesButKeepsOwnId()`
-- [ ] AC18 Given a base and explicit muscles or equipment, the explicit values win → `OvraCoreTests/CustomExerciseTests/explicitAttributesOverrideTheBase()`
-- [ ] AC19 A base that is not in the library (unknown slug or a custom UUID) is rejected → `OvraCoreTests/CustomExerciseTests/basedOnMustBeALibraryExercise()`
-- [ ] AC20 The name is trimmed; it is rejected when empty, over 60 characters, or equal (ignoring
+- [x] AC18 Given a base and explicit muscles or equipment, the explicit values win → `OvraCoreTests/CustomExerciseTests/explicitAttributesOverrideTheBase()`
+- [x] AC19 A base that is not in the library (unknown slug or a custom UUID) is rejected → `OvraCoreTests/CustomExerciseTests/basedOnMustBeALibraryExercise()`
+- [x] AC20 The name is trimmed; it is rejected when empty, over 60 characters, or equal (ignoring
   case and diacritics) to a library name or one of the given existing custom names → `OvraCoreTests/CustomExerciseTests/invalidCustomNameIsRejected(_:)` (parameterised)
-- [ ] AC21 Without a base, at least one primary muscle is required and the AC4 muscle rules apply → `OvraCoreTests/CustomExerciseTests/customWithoutBaseNeedsPrimaryMuscle()`
-- [ ] AC23 Given contract JSON for an Exercise (as the backend will send it), decoding is rejected when
+- [x] AC21 Without a base, at least one primary muscle is required and the AC4 muscle rules apply → `OvraCoreTests/CustomExerciseTests/customWithoutBaseNeedsPrimaryMuscle()`
+- [x] AC23 Given contract JSON for an Exercise (as the backend will send it), decoding is rejected when
   `is_custom` is true with a slug id, false with a UUID id, or false with a `based_on_exercise_id` → `OvraCoreTests/ExerciseCodingTests/idKindMustMatchIsCustom(_:)` (parameterised)
 
 Name length counts characters as the user sees them (Swift `Character`s), so "Café" is 4.
