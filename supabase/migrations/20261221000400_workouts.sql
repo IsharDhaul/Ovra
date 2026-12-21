@@ -1,5 +1,5 @@
 -- workouts, workout_exercises and sets: what the lifter logged.
--- Spec: docs/features/training-schema.md. Contract: docs/contracts/training-model.md 0.1.0.
+-- Spec: docs/features/training-schema.md. Contract: docs/contracts/training-model.md 0.1.1.
 --
 -- Rules every table here follows (backend/tests/test_migrations_static.py enforces them):
 --   * rows belong to one user; row level security lets only that user read or change them
@@ -94,6 +94,8 @@ create table public.sets (
   workout_exercise_id uuid not null,
   position integer not null,
   kind text not null,
+  -- The unit the weight was typed in. Display only: weight_kg is the stored value.
+  entered_unit text,
   -- Negative is allowed: on bodyweight exercises it is assistance.
   weight_kg double precision,
   reps integer not null,
@@ -107,6 +109,7 @@ create table public.sets (
     references public.workout_exercises (id, user_id) on delete cascade,
   constraint sets_position_range check (position >= 0),
   constraint sets_kind_known check (kind in ('warmup', 'working')),
+  constraint sets_entered_unit_known check (entered_unit in ('kg', 'lb')),
   constraint sets_weight_kg_finite check (weight_kg not in ('NaN', 'Infinity', '-Infinity')),
   constraint sets_reps_range check (reps >= 0),
   constraint sets_rir_range check (rir between 0 and 4),

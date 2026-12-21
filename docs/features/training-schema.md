@@ -11,7 +11,7 @@
 ## Summary
 Nothing changes for the lifter yet. After this ships, the repo holds the Postgres tables that store
 one user's training data (settings, exercises, templates, workouts, sets) exactly as
-docs/contracts/training-model.md 0.1.0 describes it, each locked to its owner by row-level security.
+docs/contracts/training-model.md 0.1.1 describes it, each locked to its owner by row-level security.
 There is no database yet, so the fast tests read the migration files and prove three things without
 running Postgres: every file parses, every table is owner-only, and the columns match the contract.
 
@@ -165,6 +165,7 @@ replaces its rows, so this is the **only** table whose owner may delete rows.
 | `workout_exercise_id` | uuid | no | `(workout_exercise_id, user_id) → workout_exercises (id, user_id)` on delete cascade |
 | `position` | integer | no | ≥ 0 |
 | `kind` | text | no | `warmup`, `working` |
+| `entered_unit` | text | yes | `kg`, `lb`; the unit the weight was typed in, display only (contract 0.1.1) |
 | `weight_kg` | double precision | yes | not NaN, not infinite; may be negative (assistance) |
 | `reps` | integer | no | ≥ 0 |
 | `rir` | integer | yes | 0–4 |
@@ -277,13 +278,13 @@ Every migration, now and later (`backend/tests/test_migrations_static.py`):
 Training tables against the contract (`backend/tests/test_training_contract.py`):
 - [x] AC13 The tables are exactly the seven above. Field names are read from the contract file (the first column of each field table, and the backticked names on the TemplateExercise, WorkoutExercise and User training settings lines). Every field is a column of its table (the nested lists `exercises` and `sets` are the child tables), and every column is a contract field, an owner or record column, or a parent key; nothing else, so no derived numbers → `::test_columns_match_the_contract_fields`
 - [x] AC14 Each column's type and nullability equal the tables in this spec → `::test_column_types_and_nullability_match_the_spec`
-- [x] AC15 The values each CHECK allows equal the contract's: Muscle, Equipment and Pattern are read from the contract file; `load_type`, `kind`, `side`, `display_units`, `e1rm_formula` and `rir` 0–4 are written in the test (AC19 catches a contract change) → `::test_allowed_values_match_the_contract_lists`
+- [x] AC15 The values each CHECK allows equal the contract's: Muscle, Equipment and Pattern are read from the contract file; `load_type`, `kind`, `side`, `entered_unit`, `display_units`, `e1rm_formula` and `rir` 0–4 are written in the test (AC19 catches a contract change) → `::test_allowed_values_match_the_contract_lists`
 - [x] AC16 Every table except `profiles` and `template_exercises` has `created_at`, `updated_at` (not null) and `deleted_at` (nullable); `profiles` has the first two → `::test_record_tables_have_timestamps_and_a_tombstone`
 - [x] AC17 `sets.weight_kg` is `double precision`, and no column name mentions pounds → `::test_weight_is_stored_only_as_full_precision_kilograms`
 - [x] AC18 The named constraints in the tables above exist (`exercises_custom_or_library`, the range checks, `ended_at ≥ started_at`, `rep_min ≤ rep_max`) → `::test_named_constraints_exist`
 
 The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py`):
-- [x] AC19 Given contract text whose newest version entry is not `0.1.0`, when the contract is loaded, then the loader refuses it, so a contract bump fails AC13–AC18 until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
+- [x] AC19 Given contract text whose newest version entry is not `0.1.1`, when the contract is loaded, then the loader refuses it, so a contract bump fails AC13–AC18 until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
 - [x] AC20 Given small bad SQL written inside the test, when the same check functions used above run on it, then each problem is reported, one test per case:
   `::test_checker_flags_a_syntax_error` · `::test_checker_flags_an_unknown_statement_kind` ·
   `::test_checker_flags_a_table_without_rls` · `::test_checker_flags_rls_disabled_by_a_later_file` ·
@@ -345,5 +346,7 @@ None open. Answered by Ishar on 2026-12-20, each as recommended (recorded in doc
    run the backend fast suite when `supabase/` or `docs/contracts/` change, and add the same paths
    to the ship skill's gate table (`make lint-backend test-backend`).
 
-Known follow-up: contract 0.1.1 (PR #9, open when this was built) adds `Set.entered_unit`. When it
-merges, AC19 fails on purpose; a new migration adds `sets.entered_unit` and the version moves to 0.1.1.
+Contract 0.1.1 (PR #9) merged while this was being built. As AC19 intends, the version check
+failed on the rebase; `sets.entered_unit` was then added to the still-unmerged workouts migration
+and the checks moved to 0.1.1. The weight itself is still stored only in kilograms (AC17); the
+contract's Step JSON is stored inside `progression_rule` without being read, as 0.1.1 specifies.
