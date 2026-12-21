@@ -4,6 +4,7 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
+- 2026-12-20 · Wave 0 done: branch protection, command line tools, OvraCore package (#5), training data model contract (#6)
 - 2026-12-20 · `ios/OvraCore` Swift package: fixture loader, 3 tests, `make test-core`, CI job (wave 0)
 - 2026-12-20 · iOS UI skills vendored and wired in (swiftui-pro, swiftui-design-principles, ios-accessibility)
 - 2026-12-20 · Working rules: CLAUDE.md, TESTING, LOOPS, spec template, skills, hooks, PR tiers (branch `setup/claude-workflow`)
@@ -20,8 +21,6 @@ Keep it short: one line per item, link the spec or PR.
 - DB-backed tests: needs a Supabase project and `supabase start` locally
 
 ## Next
-Phase 1 build plan: docs/PHASE1.md (waves 0–4, three parallel lanes).
-1. Wave 0: branch protection, `xcode-select --install`, `ios/OvraCore` package, training data model contract
-2. Wave 1 lanes: A training maths · B exercise library and templates · C backend for training (tier 3)
-3. Answer the open questions at the end of docs/PHASE1.md before the wave 1 specs
-4. Xcode and DESIGN.md before wave 2
+Phase 1 build plan: docs/PHASE1.md (waves 0–4, three parallel worktrees).
+1. Wave 1 worktrees: WT1 training maths · WT2 exercise library and templates · WT3 backend for training (tier 3)
+2. Xcode and DESIGN.md before wave 2
