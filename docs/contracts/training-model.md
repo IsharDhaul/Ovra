@@ -32,7 +32,7 @@ Status: **agreed 2026-12-20** (all questions answered by Ishar).
 | `is_custom` | bool | |
 | `based_on_exercise_id` | slug? | custom only; counts toward the same muscles; history stays separate |
 | `rest_seconds` | int? | null = user's default rest; 0 = no timer (supersets) |
-| `switch_rest_seconds` | int? | unilateral only: short rest after the first side, before the second; null = user's default switch rest. The full `rest_seconds` timer starts once both sides are ticked |
+| `switch_rest_seconds` | int? | unilateral only: short rest after the first side, before the second; null = user's default switch rest (45 s unless changed). The full `rest_seconds` timer starts once both sides are ticked |
 | `progression_rule` | ProgressionRule? | null = user's default rule |
 
 **Muscle:** chest, front_delts, side_delts, rear_delts, triceps, biceps, forearms, lats, upper_back,
@@ -98,8 +98,9 @@ then added weight going up, on one continuous line. With no weigh-in yet, PRs us
 1. ✅ **Bodyweight exercises:** log added weight only (0 = bodyweight); assistance is negative weight;
    effective load uses the latest weigh-in (decided 2026-12-20).
 2. ✅ **One-arm/one-leg exercises:** each side is its own set (left and right share a position);
-   progression, PRs and 1RM are tracked per side (decided 2026-12-20). The logger row design is
-   being explored separately.
+   progression, PRs and 1RM are tracked per side (decided 2026-12-20). Logger shows each round as a
+   split row (left half, right half, each with its own tick); a 45 s switch rest runs between sides
+   and the full rest after both; a flag shows when one side falls behind.
 3. ✅ **Changing a workout that came from a template:** at the end of the workout, if it differs from
    its template, Ovra asks "Update the template too?" (yes / no). The template never changes silently.
 
