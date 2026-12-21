@@ -16,8 +16,8 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
+- WT3 · `training-schema` (tier 3): spec approved 2026-12-20, revised for contract 0.2.0 and approved 2026-12-21; four migrations (eight tables, incl. `exercise_settings`), static checker and 85 new fast tests built, review passed both stages; PR #12 open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync`, spec approved 2026-12-21, two PRs, not started ([spec](features/workout-sync.md)); database tests D1–D9 once a database exists.
 - WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
-- WT3 · `workout-sync`: spec approved; build starts from main now that #12 is merged ([spec](features/workout-sync.md))
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)

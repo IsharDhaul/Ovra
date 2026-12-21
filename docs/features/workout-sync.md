@@ -5,8 +5,8 @@
 | Slug | `workout-sync` (second half of `backend-and-sync` in docs/FEATURES.md; `training-schema` is the first) |
 | Phase | 1 (wave 1, Worktree 3) |
 | Tier | 3: `backend/app/auth/`, `backend/.env.example`, `.github/`. Ishar approves this spec before any code. |
-| Status | reviewed 2026-12-21 (plan-review); waiting for Ishar's approval |
-| Branch | `feat/workout-sync`, cut from `feat/training-schema` (PR #12); rebased onto `main` once #12 merges |
+| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); not started |
+| Branch | `feat/workout-sync`, then `feat/workout-sync-store` (two PRs, see Open questions); cut from `feat/training-schema` (PR #12); rebased onto `main` once #12 merges |
 
 ## Summary
 The phone can send what a lifter logged (custom exercises, workouts, the exercises in them, sets) to
@@ -163,7 +163,7 @@ backend/app/domain/exercise_library.py          reads the library JSON
 backend/app/sync/{schemas,service,store,routes}.py   request shapes; the batch; Postgres; HTTP
 backend/tests/test_sync*.py, test_dev_auth.py, sync_fakes.py
 backend/.env.example                            three new names, no values
-backend/pyproject.toml, uv.lock                 tzdata (question 4)
+backend/pyproject.toml, uv.lock                 tzdata
 fixtures/training_sync.json                     new: one Push session in contract 0.2.0 shape
 .github/workflows/backend.yml                   also run when the library JSON changes
 docs/{TESTING,DECISIONS,PROGRESS}.md, this spec
@@ -274,19 +274,15 @@ None: no screens. Verified by commands, with output pasted in the PR:
 4. The PR states plainly that DB1–DB6 have **not** run, unless a database exists by then.
 
 ## Open questions
-For Ishar. Each has a recommendation; "all as recommended" is enough.
-1. **What does "exercises" cover?** Recommended: both the exercises inside a workout and the lifter's
-   custom exercises. Without the second, a workout using a custom exercise can't be checked.
-2. **A workout from a template the server doesn't have yet.** Recommended: reject with `retry`, keep it
-   on the phone, and build template sync before the logger. Alternative: store it without its template,
-   which loses the link for good.
-3. **A phone clock set ahead.** Recommended: accept up to 24 hours ahead, which covers a wrongly set
-   zone, and ask the phone to retry beyond that. Alternative: 5 minutes, which is stricter but stops
-   sync for anyone whose clock is off.
-4. **New dependency `tzdata`** (the IANA zone list, maintained by the Python project). Recommended: add
-   it, because small Linux servers often have no zone list and would reject every workout.
-5. **Lock `load_type` and `is_unilateral` once a custom exercise is logged.** Recommended: yes.
-   Alternative: allow it and accept that old sets may be read wrongly.
-6. **Two PRs instead of one.** Recommended: this is likely over the ~800-line guide, so split it:
-   (a) auth stub, request shapes, merge rule, checks and endpoint with the fast tests, where the
-   endpoint answers `503` until a store exists; then (b) the Postgres store with AC25 and DB1–DB6.
+None open. Answered by Ishar on 2026-12-21, each as recommended (recorded in docs/DECISIONS.md):
+1. "Exercises" covers both the exercises inside a workout and the lifter's custom exercises.
+2. A workout whose template the server doesn't have is rejected with `retry` and stays on the phone.
+   Template sync ships before the logger.
+3. `updated_at` may be up to 24 hours ahead of the server; beyond that, `clock_ahead` with `retry`.
+4. `tzdata` is added as a dependency.
+5. `load_type` and `is_unilateral` lock once a custom exercise is used in a stored workout. OvraCore
+   needs the matching rule before the edit screen is built (WT2's area, not this feature).
+6. Two PRs, both tier 3:
+   - **(a)** `feat/workout-sync`: auth stub, request shapes, merge rule, checks and endpoint, with every
+     fast test except AC25. The endpoint answers `503` until a store exists.
+   - **(b)** `feat/workout-sync-store`: the Postgres store and per-user transaction, AC25 and DB1–DB6.
