@@ -3,7 +3,8 @@ import Testing
 
 @testable import OvraCore
 
-/// Custom exercises, optionally "based on" a library lift (docs/features/exercise-library.md, AC16–AC21).
+/// Custom exercises, optionally "based on" a library lift
+/// (docs/features/exercise-library.md, AC16–AC21).
 @Suite struct CustomExerciseTests {
     let library: ExerciseLibrary
     let uuid = UUID(uuidString: "0B6F3C1E-8A52-4D0E-9A51-1F0E2D3C4B5A")!
@@ -63,7 +64,8 @@ import Testing
     @Test func basedOnMustBeALibraryExercise() throws {
         let unknown = try #require(ExerciseID("barbell_moon_press"))
         #expect(throws: ExerciseValidationError.unknownBase("barbell_moon_press")) {
-            try CustomExercise.make(id: uuid, name: "Moon press", basedOn: unknown, library: library)
+            try CustomExercise.make(
+                id: uuid, name: "Moon press", basedOn: unknown, library: library)
         }
         let customBase = ExerciseID(uuid: UUID())
         #expect(throws: ExerciseValidationError.unknownBase(customBase.rawValue)) {

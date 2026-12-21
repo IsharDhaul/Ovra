@@ -8,7 +8,8 @@ import Testing
     // AC15
     @Test func encodesContractKeysAndRoundTrips() throws {
         let custom = Exercise(
-            id: ExerciseID(uuid: try #require(UUID(uuidString: "0B6F3C1E-8A52-4D0E-9A51-1F0E2D3C4B5A"))),
+            id: ExerciseID(
+                uuid: try #require(UUID(uuidString: "0B6F3C1E-8A52-4D0E-9A51-1F0E2D3C4B5A"))),
             name: "Hammer Strength incline",
             primaryMuscles: [.chest, .frontDelts],
             secondaryMuscles: [.triceps],

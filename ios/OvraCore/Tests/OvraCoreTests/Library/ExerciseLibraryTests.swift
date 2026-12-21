@@ -46,7 +46,8 @@ import Testing
             #expect(!primary.isEmpty, "\(exercise.id) has no primary muscle")
             #expect(Set(primary).count == primary.count, "\(exercise.id) repeats a primary muscle")
             #expect(
-                Set(secondary).count == secondary.count, "\(exercise.id) repeats a secondary muscle")
+                Set(secondary).count == secondary.count, "\(exercise.id) repeats a secondary muscle"
+            )
             #expect(
                 Set(primary).isDisjoint(with: secondary),
                 "\(exercise.id) lists a muscle as both primary and secondary")
@@ -77,7 +78,8 @@ import Testing
             "machine_assisted_dip",
         ]
         for slug in bodyweightSlugs {
-            let exercise = try #require(library.exercise(id: try #require(ExerciseID(slug))))
+            let id = try #require(ExerciseID(slug))
+            let exercise = try #require(library.exercise(id: id))
             #expect(exercise.loadType == .bodyweight, "\(slug) should be bodyweight load")
         }
     }
@@ -138,13 +140,15 @@ import Testing
 
     // AC14
     @Test func lookupByIdReturnsExerciseOrNil() throws {
-        let bench = try #require(library.exercise(id: try #require(ExerciseID("barbell_bench_press"))))
+        let benchID = try #require(ExerciseID("barbell_bench_press"))
+        let bench = try #require(library.exercise(id: benchID))
         #expect(bench.name == "Barbell bench press")
         #expect(bench.primaryMuscles == [.chest])
         #expect(bench.equipment == .barbell)
         #expect(bench.movementPattern == .horizontalPush)
 
-        #expect(library.exercise(id: try #require(ExerciseID("barbell_moon_press"))) == nil)
+        let unknownID = try #require(ExerciseID("barbell_moon_press"))
+        #expect(library.exercise(id: unknownID) == nil)
         #expect(library.exercise(id: ExerciseID(uuid: UUID())) == nil)
     }
 }
