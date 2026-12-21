@@ -35,8 +35,8 @@ make pr-tier            this branch's PR tier and why
 ```
 These are references, not a checklist: run the narrowest test while working, the full gates in ship.
 For the simulator prefer MobileBuildMCP tools (`build_sim`, `test_sim`, `build_run_sim`, `snapshot_ui`,
-`tap`, `screenshot`) over raw xcodebuild. A Stop hook runs the fast tests for whatever you changed;
-if it sends you back, fix the cause.
+`tap`, `screenshot`) over raw xcodebuild. Hooks only block unsafe actions (main, force-push, secrets,
+signing files, Claude's own settings); everything else is yours, and Ishar reviews at the merge.
 
 ## Product rules
 Never break these. The reviewer checks every PR against them; changing one or its code is tier 3.
