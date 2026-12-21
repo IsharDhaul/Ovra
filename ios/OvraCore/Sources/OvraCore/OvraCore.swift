@@ -2,5 +2,5 @@
 /// (Units/, Progression/, Library/, ...), one type per file.
 public enum OvraCore {
     /// Bumped when the shared data model contract (docs/contracts/training-model.md) changes.
-    public static let version = "0.1.1"
+    public static let version = "0.2.0"
 }
