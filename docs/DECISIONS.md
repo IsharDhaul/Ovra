@@ -5,6 +5,7 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-21 | Claude may merge tier 2 and 3 PRs after Ishar records an approval with `scripts/approve_pr.py`, pinned to the PR's head commit | Ishar always merges; Claude merges when told in chat | The hook can't see the chat, so approval must be something only Ishar does; pinning to the head SHA means later pushes need a fresh review |
 | 2026-12-21 | Training schema follows contract 0.2.0: `exercise_settings`, keyed by user and exercise, holds rest times and the progression rule; `exercises` holds custom exercises only, with a `uuid` id and required definition columns. Replaces the 2026-12-20 entry that kept library settings in `exercises` | Keep settings rows in `exercises` with a text id | The contract moved settings out of Exercise; a `uuid` id and `not null` columns let the database reject slug ids and half-filled rows |
 | 2026-12-21 | `exercises.is_custom` is stored and a check keeps it always true | Drop the column, since every row is custom | It is a contract field and OvraCore sends it; the check stops a library exercise being stored as a user row |
 | 2026-12-21 | Muscle lists must be one-dimensional arrays, and the migration checker reports any foreign-key option other than `on delete cascade` | Leave both as follow-ups after the merge | Both were minor review findings; the migrations were still unmerged, so fixing them in place cost no extra migration |
