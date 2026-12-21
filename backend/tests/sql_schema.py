@@ -348,6 +348,7 @@ def _grant(schema: Schema, file: str, stmt: ast.GrantStmt) -> None:
         stmt.targtype == GrantTargetType.ACL_TARGET_OBJECT
         and stmt.objtype == ObjectType.OBJECT_TABLE
         and not stmt.grant_option
+        and not any(p.cols for p in stmt.privileges or ())
     )
     if not plain_table_grant:
         schema.statements.append(f"{file}: only plain grants and revokes on named tables are known")
