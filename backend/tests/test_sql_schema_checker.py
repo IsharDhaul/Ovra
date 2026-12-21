@@ -1,4 +1,6 @@
-"""The migration checker catches what it claims to (docs/features/training-schema.md, AC19-AC20).
+"""The migration checker catches what it claims to.
+
+docs/features/training-schema.md AC19-AC21 and AC23.
 
 Each test feeds small SQL written here to the same check functions that guard the real
 migrations, so a green run of those guards means something.
@@ -221,3 +223,46 @@ def test_checker_keeps_type_modifiers_in_the_column_type():
 )
 def test_checker_flags_table_and_index_forms_it_does_not_model(statement):
     assert s.statement_problems(schema(GOOD + statement)) != []
+
+
+# Contract 0.2.0 revision (AC23): foreign-key options the model has no place for.
+
+CHILD_KEY = "foreign key (note_id, user_id) references public.notes (id, user_id)"
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        "on update cascade",
+        "on update set null",
+        "on update restrict",
+        "on delete set null",
+        "on delete set null (note_id)",
+        "on delete set default",
+        "on delete restrict",
+        "match full",
+        "deferrable",
+        "deferrable initially deferred",
+    ],
+)
+def test_checker_flags_foreign_key_options_it_does_not_model(options):
+    assert s.statement_problems(child(f"{CHILD_KEY} {options}")) != []
+
+
+def test_checker_flags_foreign_key_options_on_a_column_and_in_alter_table():
+    for options in ["on update cascade", "on delete set null", "match full", "deferrable"]:
+        column = f"body text not null,\n  other uuid references auth.users (id) {options}"
+        assert s.statement_problems(changed("body text not null", column)) != [], options
+    assert s.statement_problems(changed("on delete cascade", "on delete cascade")) == []
+    parent_and_child = PARENT_AND_CHILD.replace("FOREIGN_KEY", CHILD_KEY)
+    later = f"alter table public.replies add constraint k {CHILD_KEY} on update cascade;"
+    assert s.statement_problems(schema(parent_and_child)) == []
+    assert s.statement_problems(schema(parent_and_child, later)) != []
+
+
+@pytest.mark.parametrize(
+    "options",
+    ["", "on delete cascade", "on delete no action", "on update no action", "match simple"],
+)
+def test_checker_accepts_the_foreign_key_options_the_migrations_use(options):
+    assert s.statement_problems(child(f"{CHILD_KEY} {options}")) == []
