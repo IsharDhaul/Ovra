@@ -5,6 +5,11 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-20 | Migrations are checked with `pglast` (Postgres's own parser), a test-only dependency | `sqlglot`; pattern matching | `create policy` is read as real syntax, so the RLS checks are exact. GPL-3.0-or-later, never imported by `backend/app` or shipped |
+| 2026-12-20 | The database tests for the training schema (D1–D9 in docs/features/training-schema.md) must pass before the schema holds real logs | Trust the static checks | A static check shows a policy is written, not that Postgres enforces it |
+| 2026-12-20 | `profiles` settings are nullable with no SQL defaults; null means OvraCore's default applies | Defaults in SQL; required columns | Each default lives in one place |
+| 2026-12-20 | Template exercises are keyed by template and position and replaced when the template is saved; the only rows an owner may delete | Add an `id` to TemplateExercise (contract 0.2.0) | Matches the contract as agreed; the template is the record that syncs |
+| 2026-12-20 | The exercise library is not stored in the database. `exercises` holds custom exercises in full and, for library lifts, only the user's rest and progression settings; `exercise_id` columns carry no foreign key | A full copy of each library lift per user; a shared library table | One source for names and muscles (OvraCore's JSON); every table stays owner-only |
 | 2026-12-20 | Switching the display unit offers to convert the lifter's steps to the new unit (built in progression-settings) | Steps keep their unit; past sets round to a fixed precision | Rounding with a kg step after switching to lb would still show 220.46 lb |
 | 2026-12-20 | Halfway weights round down to the lighter load (227.5 → 225 lb; assistance −37.5 → −40 lb) | Round half up | Ovra never shows or suggests more than was lifted |
 | 2026-12-20 | Each set stores `entered_unit`; logged sets show as entered and round to the step only when shown in the other unit; suggestions always round to a loadable weight | Infer the unit from the number; always round past sets | Exact and simple to test; a 222 lb entry still shows 222 |

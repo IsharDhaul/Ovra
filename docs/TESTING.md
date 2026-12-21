@@ -11,7 +11,7 @@ its spec lists them as acceptance criteria.
 | OvraCore | Swift Testing (`@Test`, `#expect`) | `make test-core` | seconds | Every calculation and rule: units, macros, targets, progression, 1RM, trend weight, day boundaries, barcodes, HRV, sync merge. Most tests live here. |
 | App unit | Swift Testing | `make test-ios` | ~1–3 min | View models, persistence, HealthKit adapters against fakes |
 | UI flows | XCUITest | `make test-ios-ui` | minutes | A handful of critical paths only (log a food, log a set, onboarding). Use only where a unit test can't prove it. |
-| Backend | pytest | `make test-backend` | seconds | API, auth, sync, food-database adapters, coach structure |
+| Backend | pytest | `make test-backend` | seconds | API, auth, sync, food-database adapters, coach structure, and static checks of `supabase/migrations/` (parsed, never run) |
 | Backend + DB | pytest `-m slow` | `make test-backend-all` | slower | Queries and RLS against local Supabase (`supabase start`) |
 | Exploratory | qa-ios skill | simulator | minutes | Tap through each spec's "How QA verifies" steps, screenshot every screen |
 
@@ -70,5 +70,8 @@ Guards: *planned* `OvraCoreTests/LocaleTests/commaDecimalParsesInGerman()`, `wee
 **R11 · Numbers from a model.** Coach text may only quote numbers passed to it as facts; it never calculates. Proposals always need approval.
 Guards: `backend/tests/test_specialists.py::test_a_plan_change_cannot_skip_approval` (exists); *planned* `test_coach_reply_numbers_all_come_from_facts` (coach-chat).
 
+**R12 · One user reading or changing another's data.** Every table has row-level security enabled in the migration that creates it, one owner-only policy per operation (`(select auth.uid()) = user_id`, `authenticated` only), explicit grants with nothing for `anon`, and no delete right on record tables. A child row carries `user_id` in its foreign key, so it can't hang off another user's parent. A static check proves a policy is written down, not that Postgres enforces it: the database tests must pass before the schema holds real logs.
+Guards: `backend/tests/test_migrations_static.py` (every migration, present and future: `test_every_table_enables_rls_in_the_file_that_creates_it`, `test_every_table_has_owner_only_policies`, `test_only_template_exercises_rows_can_be_deleted`, `test_grants_are_explicit_and_anon_gets_nothing`, `test_children_cannot_point_at_another_users_parent`, `test_only_known_statement_kinds_are_used`); `backend/tests/test_sql_schema_checker.py` proves the checker catches each case (exist). *Planned*, slow, once a database exists: `backend/tests/test_training_schema_db.py::test_user_cannot_read_another_users_rows`, `::test_user_cannot_insert_or_move_rows_to_another_user`, `::test_anon_can_do_nothing`, `::test_child_cannot_attach_to_another_users_parent` (training-schema, D1–D9 in its spec).
+
 ## When a bug gets through
-Follow the investigate skill: failing test first, one hypothesis at a time, fix, the test turns green, entry in docs/BUGS.md. If the bug belongs to a risk above, add the new test name under that risk here. If it's a new kind of bug, add R12.
+Follow the investigate skill: failing test first, one hypothesis at a time, fix, the test turns green, entry in docs/BUGS.md. If the bug belongs to a risk above, add the new test name under that risk here. If it's a new kind of bug, add R13.

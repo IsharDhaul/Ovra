@@ -5,7 +5,7 @@
 | Slug | `training-schema` (first half of `backend-and-sync` in docs/FEATURES.md; `workout-sync` is the second) |
 | Phase | 1 (wave 1, Worktree 3) |
 | Tier | 3: `supabase/`, `.github/`, new RLS policies. Ishar approves this spec before the branch starts. |
-| Status | reviewed (plan-review 2026-12-20); waiting for Ishar's approval and answers to the open questions |
+| Status | approved by Ishar 2026-12-20 (all six recommendations accepted); built, PR open |
 | Branch | `feat/training-schema` |
 
 ## Summary
@@ -259,30 +259,30 @@ Build order, two red-to-green rounds, both shown:
    four migrations and the CI change make them pass.
 
 Every migration, now and later (`backend/tests/test_migrations_static.py`):
-- [ ] AC1 Given the files in `supabase/migrations/`, when each is parsed with Postgres's own parser, then all parse and there is at least one → `::test_every_migration_parses_as_postgres`
-- [ ] AC2 File names are `<14-digit timestamp>_<snake_case>.sql` with no repeated timestamp → `::test_migration_filenames_are_timestamped_and_unique`
-- [ ] AC3 Only known statement kinds appear (create table, alter table to enable RLS or add a constraint or column, create index, create policy, grant, revoke, comment); anything else, such as a function, trigger, view, `do` block, `drop policy` or `disable row level security`, fails until the checker is taught about it → `::test_only_known_statement_kinds_are_used`
-- [ ] AC4 Every table has RLS enabled in the file that creates it → `::test_every_table_enables_rls_in_the_file_that_creates_it`
-- [ ] AC5 Every table has a select, an insert and an update policy; every policy is for `authenticated` only and its `using` / `with check` is exactly `(select auth.uid()) = user_id`; insert and update have `with check` → `::test_every_table_has_owner_only_policies`
-- [ ] AC6 No table has a delete policy, a delete grant or a `for all` policy, except delete on `template_exercises` → `::test_only_template_exercises_rows_can_be_deleted`
-- [ ] AC7 Every table revokes everything from `anon` and `authenticated`, then grants only select, insert, update to `authenticated`; nothing is granted to `anon` or `public` → `::test_grants_are_explicit_and_anon_gets_nothing`
-- [ ] AC8 Every table has `user_id uuid not null` referencing `auth.users (id)` on delete cascade → `::test_every_table_is_owned_by_a_user`
-- [ ] AC9 Every foreign key between two of our tables includes `user_id` on both sides → `::test_children_cannot_point_at_another_users_parent`
-- [ ] AC10 No column has a default and no column is generated → `::test_the_database_fills_in_nothing`
-- [ ] AC11 Every table has an index or key starting with `user_id`, and every foreign key's columns lead one → `::test_owner_and_foreign_keys_are_indexed`
-- [ ] AC12 The backend CI workflow's path filter includes `supabase/**` and `docs/contracts/**` → `::test_ci_runs_when_migrations_or_the_contract_change`
+- [x] AC1 Given the files in `supabase/migrations/`, when each is parsed with Postgres's own parser, then all parse and there is at least one → `::test_every_migration_parses_as_postgres`
+- [x] AC2 File names are `<14-digit timestamp>_<snake_case>.sql` with no repeated timestamp → `::test_migration_filenames_are_timestamped_and_unique`
+- [x] AC3 Only known statement kinds appear (create table, alter table to enable RLS or add a constraint or column, create index, create policy, grant, revoke, comment); anything else, such as a function, trigger, view, `do` block, `drop policy` or `disable row level security`, fails until the checker is taught about it → `::test_only_known_statement_kinds_are_used`
+- [x] AC4 Every table has RLS enabled in the file that creates it → `::test_every_table_enables_rls_in_the_file_that_creates_it`
+- [x] AC5 Every table has a select, an insert and an update policy; every policy is for `authenticated` only and its `using` / `with check` is exactly `(select auth.uid()) = user_id`; insert and update have `with check` → `::test_every_table_has_owner_only_policies`
+- [x] AC6 No table has a delete policy, a delete grant or a `for all` policy, except delete on `template_exercises` → `::test_only_template_exercises_rows_can_be_deleted`
+- [x] AC7 Every table revokes everything from `anon` and `authenticated`, then grants only select, insert, update to `authenticated`; nothing is granted to `anon` or `public` → `::test_grants_are_explicit_and_anon_gets_nothing`
+- [x] AC8 Every table has `user_id uuid not null` referencing `auth.users (id)` on delete cascade → `::test_every_table_is_owned_by_a_user`
+- [x] AC9 Every foreign key between two of our tables includes `user_id` on both sides → `::test_children_cannot_point_at_another_users_parent`
+- [x] AC10 No column has a default and no column is generated → `::test_the_database_fills_in_nothing`
+- [x] AC11 Every table has an index or key starting with `user_id`, and every foreign key's columns lead one → `::test_owner_and_foreign_keys_are_indexed`
+- [x] AC12 The backend CI workflow's path filter includes `supabase/**` and `docs/contracts/**` → `::test_ci_runs_when_migrations_or_the_contract_change`
 
 Training tables against the contract (`backend/tests/test_training_contract.py`):
-- [ ] AC13 The tables are exactly the seven above. Field names are read from the contract file (the first column of each field table, and the backticked names on the TemplateExercise, WorkoutExercise and User training settings lines). Every field is a column of its table (the nested lists `exercises` and `sets` are the child tables), and every column is a contract field, an owner or record column, or a parent key; nothing else, so no derived numbers → `::test_columns_match_the_contract_fields`
-- [ ] AC14 Each column's type and nullability equal the tables in this spec → `::test_column_types_and_nullability_match_the_spec`
-- [ ] AC15 The values each CHECK allows equal the contract's: Muscle, Equipment and Pattern are read from the contract file; `load_type`, `kind`, `side`, `display_units`, `e1rm_formula` and `rir` 0–4 are written in the test (AC19 catches a contract change) → `::test_allowed_values_match_the_contract_lists`
-- [ ] AC16 Every table except `profiles` and `template_exercises` has `created_at`, `updated_at` (not null) and `deleted_at` (nullable); `profiles` has the first two → `::test_record_tables_have_timestamps_and_a_tombstone`
-- [ ] AC17 `sets.weight_kg` is `double precision`, and no column name mentions pounds → `::test_weight_is_stored_only_as_full_precision_kilograms`
-- [ ] AC18 The named constraints in the tables above exist (`exercises_custom_or_library`, the range checks, `ended_at ≥ started_at`, `rep_min ≤ rep_max`) → `::test_named_constraints_exist`
+- [x] AC13 The tables are exactly the seven above. Field names are read from the contract file (the first column of each field table, and the backticked names on the TemplateExercise, WorkoutExercise and User training settings lines). Every field is a column of its table (the nested lists `exercises` and `sets` are the child tables), and every column is a contract field, an owner or record column, or a parent key; nothing else, so no derived numbers → `::test_columns_match_the_contract_fields`
+- [x] AC14 Each column's type and nullability equal the tables in this spec → `::test_column_types_and_nullability_match_the_spec`
+- [x] AC15 The values each CHECK allows equal the contract's: Muscle, Equipment and Pattern are read from the contract file; `load_type`, `kind`, `side`, `display_units`, `e1rm_formula` and `rir` 0–4 are written in the test (AC19 catches a contract change) → `::test_allowed_values_match_the_contract_lists`
+- [x] AC16 Every table except `profiles` and `template_exercises` has `created_at`, `updated_at` (not null) and `deleted_at` (nullable); `profiles` has the first two → `::test_record_tables_have_timestamps_and_a_tombstone`
+- [x] AC17 `sets.weight_kg` is `double precision`, and no column name mentions pounds → `::test_weight_is_stored_only_as_full_precision_kilograms`
+- [x] AC18 The named constraints in the tables above exist (`exercises_custom_or_library`, the range checks, `ended_at ≥ started_at`, `rep_min ≤ rep_max`) → `::test_named_constraints_exist`
 
 The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py`):
-- [ ] AC19 Given contract text whose newest version entry is not `0.1.0`, when the contract is loaded, then the loader refuses it, so a contract bump fails AC13–AC18 until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
-- [ ] AC20 Given small bad SQL written inside the test, when the same check functions used above run on it, then each problem is reported, one test per case:
+- [x] AC19 Given contract text whose newest version entry is not `0.1.0`, when the contract is loaded, then the loader refuses it, so a contract bump fails AC13–AC18 until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
+- [x] AC20 Given small bad SQL written inside the test, when the same check functions used above run on it, then each problem is reported, one test per case:
   `::test_checker_flags_a_syntax_error` · `::test_checker_flags_an_unknown_statement_kind` ·
   `::test_checker_flags_a_table_without_rls` · `::test_checker_flags_rls_disabled_by_a_later_file` ·
   `::test_checker_flags_a_policy_that_is_always_true` · `::test_checker_flags_a_policy_for_anon_or_no_role` ·
@@ -329,24 +329,17 @@ None: no screens. Verified by commands instead, output pasted in the PR:
 3. `make lint-backend`, `make pr-tier` (Tier 3), `git diff --stat origin/main` (only files in scope).
 
 ## Open questions
-1. **Library exercises are not stored in the database**; `exercises` holds custom exercises in full
-   and, for library lifts, only the user's settings. The contract doesn't say where a per-user
-   setting on a library lift lives. Recommended as specified. Alternative: store a full copy of
-   each library lift per user (simpler rows, but two sources for names and muscles that can drift).
-2. **TemplateExercise has no id in the contract**, so `template_exercises` is keyed by
-   `(template_id, position)` and replaced whenever its template is saved. Recommended as specified.
-   Alternative: add `id` to TemplateExercise (contract 0.2.0, changes WT2's Template type) so
-   template rows sync one by one like sets.
-3. **`profiles` settings are nullable, with no defaults in SQL**, and `profiles` has no
-   `deleted_at` and no onboarding fields yet. Recommended as specified.
-4. **New dev dependency: `pglast`**, which wraps the parser taken from Postgres itself, so "parses"
-   means what Postgres means and policies are read as real syntax trees. Tried outside the repo:
-   installs from wheels on Python 3.12 and 3.13, macOS arm64 and Linux x86_64. It is
-   GPL-3.0-or-later; it would be a test-only dependency, never imported by `backend/app` and never
-   shipped. Alternative: `sqlglot` (MIT, pure Python), which is not the real parser and treats
-   `create policy` as opaque text, so the RLS checks would fall back to pattern matching.
-5. **The deferred database tests (D1–D9) must pass before the schema holds real logs** (before wave
-   2's "Ishar logs a real Push day" syncs to a hosted project). Agree?
-6. **Two files I may not edit should also know about `supabase/`:** `.claude/hooks/fast_tests.py`
-   (run the backend fast suite when `supabase/` or `docs/contracts/` change) and the ship skill's
-   gate table (same paths → `make lint-backend test-backend`). Proposed for Ishar to apply.
+None open. Answered by Ishar on 2026-12-20, each as recommended (recorded in docs/DECISIONS.md):
+1. Library exercises are not stored in the database; `exercises` holds custom exercises in full
+   and, for library lifts, only the user's settings.
+2. `template_exercises` is keyed by `(template_id, position)` and replaced when its template is saved.
+3. `profiles` settings are nullable with no SQL defaults; no `deleted_at`; no onboarding fields yet.
+4. `pglast` is the parser: a test-only dependency (GPL-3.0-or-later), never imported by
+   `backend/app` and never shipped.
+5. The deferred database tests (D1–D9) must pass before the schema holds real logs.
+6. Still for Ishar to apply, since Claude may not edit them: make `.claude/hooks/fast_tests.py`
+   run the backend fast suite when `supabase/` or `docs/contracts/` change, and add the same paths
+   to the ship skill's gate table (`make lint-backend test-backend`).
+
+Known follow-up: contract 0.1.1 (PR #9, open when this was built) adds `Set.entered_unit`. When it
+merges, AC19 fails on purpose; a new migration adds `sets.entered_unit` and the version moves to 0.1.1.
