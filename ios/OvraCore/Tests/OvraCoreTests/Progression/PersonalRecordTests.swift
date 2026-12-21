@@ -143,6 +143,15 @@ import Testing
         #expect(set.effectiveLoad(on: beforeMidnight, weighIns: weighIns)?.kilograms == 80)
         let tooEarly = try session("2026-11-10T18:00:00-05:00", [set])
         #expect(set.effectiveLoad(on: tooEarly, weighIns: weighIns) == nil)
+        // Read in the session's own time zone, not the Mac's: 04:30 UTC on 11-12 is 17:30 in Auckland.
+        let auckland = try session("2026-11-11T23:30:00-05:00", [set], timeZone: "Pacific/Auckland")
+        #expect(set.effectiveLoad(on: auckland, weighIns: weighIns)?.kilograms == 79)
+        // Two weigh-ins on one day: the lighter counts, whatever order they come in.
+        let sameDay = [
+            try weighIn(2026, 11, 12, kilograms: 79.5), try weighIn(2026, 11, 12, kilograms: 79),
+        ]
+        #expect(set.effectiveLoad(on: afterMidnight, weighIns: sameDay)?.kilograms == 79)
+        #expect(set.effectiveLoad(on: afterMidnight, weighIns: sameDay.reversed())?.kilograms == 79)
     }
 
     @Test func noWeighInMeansRepPRsOnly() throws {
@@ -192,10 +201,12 @@ private func pullUp(_ addedKilograms: Double, _ reps: Int) throws -> StrengthSet
         weight: try #require(Weight(kilograms: addedKilograms)), reps: reps)
 }
 
-private func session(_ startedAt: String, _ sets: [StrengthSet]) throws -> StrengthSession {
+private func session(
+    _ startedAt: String, _ sets: [StrengthSet], timeZone: String = "America/New_York"
+) throws -> StrengthSession {
     StrengthSession(
         id: startedAt, startedAt: try #require(ISO8601DateFormatter().date(from: startedAt)),
-        timeZone: try #require(TimeZone(identifier: "America/New_York")), sets: sets)
+        timeZone: try #require(TimeZone(identifier: timeZone)), sets: sets)
 }
 
 private func weighIn(_ year: Int, _ month: Int, _ day: Int, kilograms: Double) throws -> WeighIn {
