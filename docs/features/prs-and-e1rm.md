@@ -47,7 +47,7 @@ public enum EstimatedOneRepMax {
 }
 public enum SetKind: String, Sendable { case warmup, working }
 public enum Side: String, Sendable { case left, right }
-public enum LoadType: String, Sendable { case external, bodyweight }
+// LoadType (external, bodyweight) comes from Library/LoadType.swift (exercise-library); not redeclared here
 public struct StrengthSet: Sendable, Equatable {
     public let exerciseID: String, side: Side?, kind: SetKind, loadType: LoadType
     public let weight: Weight      // contract weight_kg: load, or for bodyweight the added weight (negative = assistance)
