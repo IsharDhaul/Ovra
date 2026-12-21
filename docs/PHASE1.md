@@ -56,6 +56,10 @@ What each delivers:
 - **WT3** · Supabase migrations and RLS for profiles, exercises, templates, workouts and sets; a
   workout sync endpoint that upserts by client UUID so replays never duplicate (R5). A dev-only
   auth stub for Ishar; real Sign in with Apple waits for wave 4.
+  **No database yet (decided 2026-12-20):** WT3 writes the migrations and checks them without a
+  running Postgres (SQL parses, every table has RLS on and an owner-only policy, columns match the
+  contract). Tests against a real database (`-m slow`) run later, on local Supabase or a hosted dev
+  project.
 
 ## Wave 2 · Training screens (Xcode installed)
 First, one setup session: create `ios/Ovra.xcodeproj` (synchronized folders, iOS 18, Swift Testing)

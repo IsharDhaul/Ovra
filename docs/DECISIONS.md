@@ -6,6 +6,7 @@ one that says which it replaces.
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
 | 2026-12-20 | Vendor three iOS UI skills (swiftui-pro, swiftui-design-principles, ios-accessibility), pinned, wired into plan-review, qa-ios and the reviewer | Install globally; UI/UX Pro Max; impeccable; AvdLee SwiftUI Expert | UI quality matters most to users; these three are native-iOS, MIT, script-free; pinning keeps updates reviewed |
+| 2026-12-20 | Wave 1 writes Supabase migrations without a running database; real-database tests come later | Local Supabase in Docker now; hosted dev project now | Keeps the Mac light; static checks catch most schema mistakes early |
 | 2026-12-20 | RIR optional, offered by a one-tap card when a set is ticked done | Required on every working set | Fast mid-workout logging while still collecting effort data |
 | 2026-12-20 | Rest timer auto-starts per exercise (default in settings), Lock Screen countdown, "no rest" for supersets | Manual timer | Matches Strong, Boostcamp and Jefit; fewer taps |
 | 2026-12-20 | Estimated 1RM: Epley default, Brzycki selectable; only working sets of 1–10 reps count for e1RM and PRs | Both always; all sets | Estimates get unreliable at high reps; warm-ups would distort PRs |
