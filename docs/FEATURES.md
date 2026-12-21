@@ -28,6 +28,7 @@
 | live-workout-logger | Training | Live workout logger | Log sets, reps, weight, RIR, with last time's numbers beside each set | 1 |
 | rest-timer | Training | Rest timer | Starts when a set is ticked done, per-exercise times, Lock Screen countdown, one-tap RIR card | 1 |
 | set-tags-supersets | Training | Set tags and supersets | Warm-up, failure, drop sets; grouped exercises | 2 |
+| progression-rules | Training | Progression rules | ProgressionRule type, default rule (5–8, failure or 1 RIR, add at 9+), default steps per equipment, per-exercise overrides (OvraCore only) | 1 |
 | next-session-targets | Training | Next-session suggestions | Suggests next weight and reps from each exercise's own progression rule; the user can change them | 1 |
 | progression-settings | Training | Progression settings | Setup questionnaire for a default rule, plus per-exercise rules (rep range, effort, when to add weight, step size) | 1 |
 | prs-and-e1rm | Training | PRs and estimated 1RM | Epley by default (Brzycki optional), working sets of 1–10 reps only | 1 |

@@ -5,6 +5,8 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-21 | An exercise without its own rule takes rep range, effort and add-at from the lifter's default, and its step from the equipment (list in docs/features/progression-rules.md) | Use the default rule's stored step where it fits; a step setting per kind of equipment | One stored step can't fit barbells, dumbbells and machines; no contract change |
+| 2026-12-21 | Reaching the add-weight reps on the first working set is enough; logged RIR never blocks it, and add-at may be any value from the bottom of the range to 30 | Gate on logged RIR; add-at only at or above the top of the range | RIR is optional and often missing; lifters can run classic double progression |
 | 2026-12-21 | Claude may merge tier 2 and 3 PRs after Ishar records an approval with `scripts/approve_pr.py`, pinned to the PR's head commit | Ishar always merges; Claude merges when told in chat | The hook can't see the chat, so approval must be something only Ishar does; pinning to the head SHA means later pushes need a fresh review |
 | 2026-12-20 | Switching the display unit offers to convert the lifter's steps to the new unit (built in progression-settings) | Steps keep their unit; past sets round to a fixed precision | Rounding with a kg step after switching to lb would still show 220.46 lb |
 | 2026-12-20 | Halfway weights round down to the lighter load (227.5 → 225 lb; assistance −37.5 → −40 lb) | Round half up | Ovra never shows or suggests more than was lifted |
