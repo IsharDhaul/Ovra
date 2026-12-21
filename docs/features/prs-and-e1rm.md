@@ -85,7 +85,8 @@ public enum PersonalRecords {
 - **History:** only sessions that started before this one count, whatever order they're passed in.
 - **Unilateral:** left and right are tracked separately (contract).
 - **Bodyweight (contract):** load = latest weigh-in on or before the session's local calendar day (in
-  the session's own time zone, R2) + added weight, so assistance counts as negative. Load ≤ 0 gives no
+  the session's own time zone, R2) + added weight, so assistance counts as negative. Two weigh-ins
+  on one day: the lighter counts, so their order never matters (code review 2026-12-20). Load ≤ 0 gives no
   e1RM. With no weigh-in yet: no e1RM and no heaviest-weight PR, only rep PRs.
 - **Rep PRs on bodyweight exercises compare added weight, not load** (spec choice, plan-review
   2026-12-20): otherwise a lighter weigh-in would change "the same weight" from week to week.

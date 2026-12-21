@@ -83,7 +83,8 @@ public struct WeighIn: Sendable, Equatable {
         self.weight = weight
     }
 
-    /// The latest weigh-in on or before `day`; weigh-ins missing a year, month or day are ignored.
+    /// The latest weigh-in on or before `day`, the lighter one if that day has two (so order never
+    /// matters). Weigh-ins missing a year, month or day are ignored.
     static func latest(onOrBefore day: CalendarDay, in weighIns: [WeighIn]) -> WeighIn? {
         var best: (day: CalendarDay, weighIn: WeighIn)?
         for weighIn in weighIns {
@@ -91,9 +92,15 @@ public struct WeighIn: Sendable, Equatable {
                 let date = weighIn.day.day
             else { continue }
             let candidate = CalendarDay(year: year, month: month, day: date)
-            if candidate <= day, best.map({ candidate >= $0.day }) ?? true {
-                best = (candidate, weighIn)
+            guard candidate <= day else { continue }
+            if let current = best {
+                let later = candidate > current.day
+                let lighterSameDay =
+                    candidate == current.day
+                    && weighIn.weight.kilograms < current.weighIn.weight.kilograms
+                guard later || lighterSameDay else { continue }
             }
+            best = (candidate, weighIn)
         }
         return best?.weighIn
     }
