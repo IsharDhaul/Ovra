@@ -102,6 +102,10 @@ approved spec, a new dependency or product decision is needed, or 3 fix attempts
 - **Tier 3** · supabase/, auth, HealthKit, entitlements, Info.plist, product-rule code
   (`OvraCore/Sources/OvraCore/Rules/`, `backend/app/domain/rules/`), CLAUDE.md, .claude/, CI,
   or lines removed from an existing test. Ishar approves the spec first and merges.
+- **Tier 2 and 3 merges by Claude** · only after Ishar reviews and runs
+  `! python3 scripts/approve_pr.py <n>`, which records the PR's head commit; the hook then lets
+  Claude merge that exact commit once CI passes. A new push cancels it. Claude never runs that
+  script or writes `.git/ovra-approvals/`.
 
 ## Git
 - Branch from fresh `origin/main`: `feat/`, `fix/`, `test/`, `docs/`, `chore/` + slug.
