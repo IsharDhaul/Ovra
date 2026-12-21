@@ -1,0 +1,101 @@
+# Training data model (contract) · DRAFT
+
+The shapes of training data, shared by OvraCore (Swift), the backend (Python) and Supabase.
+Lanes B and C build against this file, so changes after it is merged need a new version entry at
+the bottom and a bump of `OvraCore.version`. Field names are `snake_case` in JSON and SQL,
+`camelCase` in Swift.
+
+Status: **draft**. Items marked ❓ wait for Ishar's answer.
+
+## Rules for every record
+- **IDs** are UUIDs generated on the phone (lowercase strings), so offline logs sync without
+  duplicates (R5). Library exercises use a stable slug instead (`barbell_bench_press`).
+- **Every user record** has `user_id`, `created_at`, `updated_at` and `deleted_at` (a tombstone,
+  never a hard delete, so deletes sync like edits).
+- **Times** are UTC ISO-8601 instants plus the IANA `time_zone` they were logged in (R2).
+- **Weights are stored in kilograms** as full-precision numbers. Display units and rounding live in
+  OvraCore and settings, never in stored data (R1).
+- **Derived numbers are never stored as truth.** Estimated 1RM, PRs, volume and next-session
+  suggestions are computed by OvraCore from the sets. (A cache is fine; the sets are the source.)
+
+## Exercise
+| Field | Type | Notes |
+|---|---|---|
+| `id` | slug or UUID | slug for library exercises, UUID for custom ones |
+| `name` | text | |
+| `primary_muscles` | [Muscle] | at least one |
+| `secondary_muscles` | [Muscle] | may be empty |
+| `equipment` | Equipment | |
+| `movement_pattern` | Pattern | |
+| `load_type` | `external` · `bodyweight_plus` · `assisted` | ❓ Q1 |
+| `is_unilateral` | bool | ❓ Q2 |
+| `is_custom` | bool | |
+| `based_on_exercise_id` | slug? | custom only; counts toward the same muscles; history stays separate |
+| `rest_seconds` | int? | null = user's default rest; 0 = no timer (supersets) |
+| `progression_rule` | ProgressionRule? | null = user's default rule |
+
+**Muscle:** chest, front_delts, side_delts, rear_delts, triceps, biceps, forearms, lats, upper_back,
+traps, lower_back, abs, obliques, quads, hamstrings, glutes, adductors, abductors, calves.
+**Equipment:** barbell, dumbbell, machine, cable, smith_machine, bodyweight, kettlebell, band, other.
+**Pattern:** squat, hinge, lunge, horizontal_push, vertical_push, horizontal_pull, vertical_pull,
+isolation, carry, core.
+
+## ProgressionRule
+| Field | Type | Default |
+|---|---|---|
+| `rep_min`, `rep_max` | int | 5, 8 |
+| `effort` | `failure` · `rir` (+ `rir_target` 0–4) · `failure_or_rir` | `failure_or_rir`, target 1 |
+| `add_weight_at_reps` | int | 9: first working set reaching this many reps triggers a suggested increase |
+| `step` | Step | barbell: plates, 2.5 lb a side · dumbbell: next size · machine/cable: 5 lb total |
+
+**Step** is one of `per_side {value, unit}`, `total {value, unit}`, or `next_available {sizes, unit}`.
+Steps keep the unit the user chose (2.5 **lb**), so a lb lifter never gets 227.6 lb (R1).
+
+## Template
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `name`, `notes` | | Push, Pull, Legs ship as starter templates |
+| `exercises` | [TemplateExercise] | ordered |
+
+**TemplateExercise:** `exercise_id`, `position`, `target_sets`, optional `rep_min`/`rep_max` and
+`rest_seconds` overrides, `superset_group` (int?, exercises sharing a number are done back to back).
+
+## Workout
+| Field | Type | Notes |
+|---|---|---|
+| `id` | UUID | |
+| `template_id` | UUID? | null for an empty workout |
+| `started_at`, `ended_at` | instant | `ended_at` null while in progress |
+| `time_zone` | IANA | |
+| `notes` | text | |
+| `exercises` | [WorkoutExercise] | ordered |
+
+**WorkoutExercise:** `id`, `exercise_id`, `position`, `superset_group`, `notes`, `sets`.
+
+## Set
+| Field | Type | Notes |
+|---|---|---|
+| `id` | UUID | |
+| `position` | int | order within the exercise |
+| `kind` | `warmup` · `working` | drop and failure tags come in Phase 2 |
+| `weight_kg` | number? | the load on the bar or machine; meaning for bodyweight: ❓ Q1 |
+| `reps` | int | |
+| `rir` | int? | 0–4 (4 means 4+); null = not logged |
+| `side` | `left` · `right` · null | ❓ Q2 |
+| `completed_at` | instant? | set when ticked done; starts the rest timer |
+
+PRs and estimated 1RM use only `working` sets with 1–10 reps (Epley by default).
+
+## User training settings
+`display_units` (kg/lb) · `default_rest_seconds` · `default_progression_rule` · `e1rm_formula`
+(epley/brzycki) · `available_dumbbells` (for `next_available` steps) · ❓ Q3 for template edits.
+
+## Open questions
+1. ❓ **Bodyweight exercises** (pull-ups, dips): log added weight only (0 = bodyweight, +20 lb
+   belt), and use the latest weigh-in for 1RM? Assisted machines as negative weight?
+2. ❓ **One-arm/one-leg exercises:** log each side as its own set, or one set with reps for both sides?
+3. ❓ **Changing a workout that came from a template** (swapping an exercise, adding a set): ask
+   "update the template too?" at the end, like Strong, or never touch the template?
+
+## Versions
+- 0.1.0 · 2026-12-20 · first draft
