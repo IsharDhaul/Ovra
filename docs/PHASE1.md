@@ -41,13 +41,14 @@ each lane edits only its own line under "In progress".
 
 | Lane | Branches, in order | Folders it owns | Tier | Turn limit |
 |---|---|---|---|---|
-| **A · Training maths** | `feat/units` → `feat/prs-and-e1rm` → `feat/next-session-targets` | `ios/OvraCore/Sources/OvraCore/{Units,Progression}/` and their tests | 2 | 25 each |
+| **A · Training maths** | `feat/units` → `feat/prs-and-e1rm` → `feat/progression-rules` → `feat/next-session-targets` | `ios/OvraCore/Sources/OvraCore/{Units,Progression}/` and their tests | 2 | 25 each |
 | **B · Library and templates (data)** | `feat/exercise-library` → `feat/templates` | `ios/OvraCore/Sources/OvraCore/Library/`, `ios/OvraCore/Resources/exercises.json` | 2 | 25 each |
 | **C · Backend for training** | `feat/training-schema` → `feat/workout-sync` | `supabase/`, `backend/app/` (training parts), `backend/tests/` | **3** (Ishar approves the spec first) | 25 each |
 
 What each delivers:
 - **A** · kg↔lb conversion and plate rounding (R1); estimated 1RM and PR detection after a
-  session; double progression picking next weight and reps in the user's unit. Pure functions,
+  session; a ProgressionRule type (see "Progression" below) and the suggestion engine that turns a
+  rule plus past sets into next session's suggested weight and reps, in the user's unit. Pure functions,
   tested against `fixtures/demo_lifter.json`.
 - **B** · A curated starting list of exercises (name, primary and secondary muscles, equipment,
   movement pattern) as validated JSON, plus a Template type (ordered exercises with target sets and
@@ -61,7 +62,8 @@ First, one setup session: create `ios/Ovra.xcodeproj` (synchronized folders, iOS
 and approve MobileBuildMCP. Then three lanes:
 - **D · Live workout logger + rest timer**, the biggest one. Last time's numbers beside each set,
   next-session targets from lane A.
-- **E · Exercise library, templates and settings/units screens.**
+- **E · Exercise library, templates, settings/units, and progression settings** (setup questionnaire
+  plus per-exercise rules).
 - **F · History and charts**, plus PRs surfaced after a session.
 Each screen goes through qa-ios (Dynamic Type XXL, dark mode, kg and lb) and the UI skills.
 The local-first store on the phone and sync to lane C's endpoint come with lane D.
@@ -90,9 +92,24 @@ Sign in with Apple, delete account and export data, barcode scan, then a TestFli
    their own Xcode build folder, so clear DerivedData when space is tight.
 Models: strong model for specs and tier 3, default for goals, cheaper for docs (docs/LOOPS.md).
 
+## Progression (decided 2026-12-20)
+Progressive overload means different things to different lifters, so Ovra tracks and suggests;
+the lifter decides.
+- **A rule per exercise** with four parts: rep range, effort (to failure or a set RIR), when to add
+  weight (the first working set reaching N reps, N chosen by the user), and step size.
+- **Steps fit the equipment:** barbell in plates (default 2.5 lb a side, 5 lb total), dumbbells to the
+  next available size, machines by their own step. The user can set any of these.
+- **Default rule** (science-based starting point, not a requirement): 5–8 reps, to failure or 1 RIR;
+  add weight when the first working set beats the top of the range (9+ reps). Only the first working
+  set triggers it.
+- **A setup questionnaire** asks how the lifter likes to progress and sets their default rule; any
+  exercise can override it.
+- **Suggestions, never orders.** OvraCore computes next session's suggested weight and reps from the
+  rule and past sets; the logger shows it beside the set and the lifter can take it or type their own.
+  Ovra also tracks how each lift is progressing and comments on it. It never changes numbers itself.
+
 ## Open questions for Ishar (needed before wave 1 specs)
-1. **Double progression defaults:** rep range (for example 8–12) and weight jump (for example
-   +5 lb upper body, +10 lb lower body) once the top of the range is hit on every set?
+1. ~~Progression defaults~~ decided above.
 2. **Estimated 1RM formula:** Epley, Brzycki, or show both? And count only sets of 1–10 reps?
 3. **Exercise library size:** a tight starting list (around 80 common lifts) we write ourselves,
    or import an open database later? Writing our own avoids licence issues.

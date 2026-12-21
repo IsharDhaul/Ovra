@@ -1,6 +1,6 @@
 # Ovra — Feature map
 
-40 features in 8 areas. Phase 1 = MVP (log food, log workouts, see today). Phase 2 = wearables and depth. Phase 3 = AI coach. Phase 4 = launch and subscription. Each feature gets its own spec in `docs/features/<name>.md` (from `_TEMPLATE.md`) with acceptance criteria before it is built. The `<name>` is the slug in the first column.
+41 features in 8 areas. Phase 1 = MVP (log food, log workouts, see today). Phase 2 = wearables and depth. Phase 3 = AI coach. Phase 4 = launch and subscription. Each feature gets its own spec in `docs/features/<name>.md` (from `_TEMPLATE.md`) with acceptance criteria before it is built. The `<name>` is the slug in the first column.
 
 | Slug | Area | Feature | What it does | Phase |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,8 @@
 | live-workout-logger | Training | Live workout logger | Log sets, reps, weight, RIR, with last time's numbers beside each set | 1 |
 | rest-timer | Training | Rest timer | Counts down between sets, with a notification | 1 |
 | set-tags-supersets | Training | Set tags and supersets | Warm-up, failure, drop sets; grouped exercises | 2 |
-| next-session-targets | Training | Next-session targets | Double progression picks the next weight and reps | 1 |
+| next-session-targets | Training | Next-session suggestions | Suggests next weight and reps from each exercise's own progression rule; the user can change them | 1 |
+| progression-settings | Training | Progression settings | Setup questionnaire for a default rule, plus per-exercise rules (rep range, effort, when to add weight, step size) | 1 |
 | prs-and-e1rm | Training | PRs and estimated 1RM | Detected automatically after each session | 1 |
 | history-and-charts | Training | History and charts | Every session and lift over time | 1 |
 | weekly-volume | Training | Weekly volume per muscle | Hard sets per muscle this week | 2 |
