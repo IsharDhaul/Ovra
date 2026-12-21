@@ -237,7 +237,8 @@ def test_named_constraints_exist(schema):
         assert set(schema.tables[table].checks) == names, table
 
 
-# Every CHECK as Postgres's parser prints it (the long enumeration lists are covered above).
+# Every CHECK as Postgres's parser prints it. The four long enumeration checks are built from
+# the contract's lists inside the test, so all checks are pinned, operator included.
 # A static test can't run a constraint, so it pins the reviewed wording instead: loosening
 # `reps >= 0` to `reps >= -5` fails here. Behaviour is proven by D7 once a database exists.
 REVIEWED_CHECKS = {
@@ -289,11 +290,20 @@ REVIEWED_CHECKS = {
 }
 
 
-def test_checks_are_worded_as_reviewed(schema):
+def test_checks_are_worded_as_reviewed(schema, contract):
+    def quoted(name: str) -> str:
+        return ", ".join(f"'{value}'" for value in contract.lists[name])
+
+    reviewed = {
+        **REVIEWED_CHECKS,
+        "exercises_primary_muscles_known": f"primary_muscles <@ ARRAY[{quoted('Muscle')}]",
+        "exercises_secondary_muscles_known": f"secondary_muscles <@ ARRAY[{quoted('Muscle')}]",
+        "exercises_equipment_known": f"equipment IN ({quoted('Equipment')})",
+        "exercises_movement_pattern_known": f"movement_pattern IN ({quoted('Pattern')})",
+    }
     actual = {
         name: " ".join(expression.split())
         for table in schema.tables.values()
         for name, expression in table.checks.items()
-        if name in REVIEWED_CHECKS
     }
-    assert actual == REVIEWED_CHECKS
+    assert actual == reviewed

@@ -193,7 +193,9 @@ def test_checker_flags_a_child_key_with_no_matching_unique_key_on_the_parent():
     assert s.child_key_problems(built) != []
 
 
-@pytest.mark.parametrize("kind", ["serial", "serial4", "serial8", "bigserial", "smallserial"])
+@pytest.mark.parametrize(
+    "kind", ["serial", "serial2", "serial4", "serial8", "bigserial", "smallserial"]
+)
 def test_checker_flags_a_serial_column_as_filled_in_by_the_database(kind):
     built = changed("body text not null", f"body text not null,\n  n {kind}")
     assert s.default_problems(built) != []
@@ -210,6 +212,10 @@ def test_checker_keeps_type_modifiers_in_the_column_type():
         "create index notes_live_idx on public.notes (user_id) where body <> '';",
         "create table public.more_notes () inherits (public.notes);",
         "create unlogged table public.scratch (id uuid primary key);",
+        "create temporary table scratch (id uuid primary key);",
+        "create table public.by_day (id uuid, day date) partition by range (day);",
+        "create table public.one_day partition of public.notes for values in ('x');",
+        "create table public.typed of public.some_type;",
         "alter table public.notes add constraint c check (body <> '') not valid;",
     ],
 )
