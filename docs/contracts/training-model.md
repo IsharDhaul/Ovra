@@ -1,7 +1,7 @@
 # Training data model (contract)
 
 The shapes of training data, shared by OvraCore (Swift), the backend (Python) and Supabase.
-Lanes B and C build against this file, so changes after it is merged need a new version entry at
+Worktrees 2 and 3 of wave 1 build against this file, so changes after it is merged need a new version entry at
 the bottom and a bump of `OvraCore.version`. Field names are `snake_case` in JSON and SQL,
 `camelCase` in Swift.
 
