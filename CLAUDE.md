@@ -19,7 +19,7 @@ fixtures/             shared test data: demo_lifter, demo_minor, new_user (both 
 docs/                 plan, feature specs (docs/features/), TESTING, LOOPS, DECISIONS, BUGS, SWIFT
 scripts/pr_tier.py    decides a PR's tier          .claude/  skills, reviewer agent, hooks, settings
 ```
-`ios/` doesn't exist yet: the first Mac session creates the project and OvraCore (see PROGRESS Next).
+`ios/OvraCore` exists (CI runs it on Linux too); `ios/Ovra.xcodeproj` comes with Xcode in wave 2.
 
 ## Commands (from the repo root)
 ```
