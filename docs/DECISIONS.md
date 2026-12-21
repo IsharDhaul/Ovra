@@ -5,6 +5,10 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-20 | Switching the display unit offers to convert the lifter's steps to the new unit (built in progression-settings) | Steps keep their unit; past sets round to a fixed precision | Rounding with a kg step after switching to lb would still show 220.46 lb |
+| 2026-12-20 | Halfway weights round down to the lighter load (227.5 → 225 lb; assistance −37.5 → −40 lb) | Round half up | Ovra never shows or suggests more than was lifted |
+| 2026-12-20 | Each set stores `entered_unit`; logged sets show as entered and round to the step only when shown in the other unit; suggestions always round to a loadable weight | Infer the unit from the number; always round past sets | Exact and simple to test; a 222 lb entry still shows 222 |
+| 2026-12-20 | ProgressionRule (with its Step) is stored as one JSON value; Step JSON is flat with a `kind` field | Separate step columns; nested-by-kind JSON | Only the phone reads the step; new step kinds need no migration; flat JSON is easy to validate in Python and SQL |
 | 2026-12-20 | Vendor three iOS UI skills (swiftui-pro, swiftui-design-principles, ios-accessibility), pinned, wired into plan-review, qa-ios and the reviewer | Install globally; UI/UX Pro Max; impeccable; AvdLee SwiftUI Expert | UI quality matters most to users; these three are native-iOS, MIT, script-free; pinning keeps updates reviewed |
 | 2026-12-20 | Wave 1 writes Supabase migrations without a running database; real-database tests come later | Local Supabase in Docker now; hosted dev project now | Keeps the Mac light; static checks catch most schema mistakes early |
 | 2026-12-20 | RIR optional, offered by a one-tap card when a set is ticked done | Required on every working set | Fast mid-workout logging while still collecting effort data |
