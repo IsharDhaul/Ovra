@@ -18,7 +18,7 @@ Keep it short: one line per item, link the spec or PR.
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
 - Claude merging tier 1 PRs: needs branch protection on `main` requiring the `backend` check (GitHub settings, Ishar)
 - Simulator QA: needs MobileBuildMCP approved on first launch (`.mcp.json`) and Xcode 26 with an iPhone 17 simulator
-- DB-backed tests: needs a Supabase project and `supabase start` locally
+- DB-backed tests: deferred by choice; migrations are checked statically until a Supabase project or local `supabase start` exists
 
 ## Next
 Phase 1 build plan: docs/PHASE1.md (waves 0–4, three parallel worktrees).
