@@ -284,7 +284,7 @@ Training tables against the contract (`backend/tests/test_training_contract.py`)
 - [x] AC18 The named constraints in the tables above exist (`exercises_custom_or_library`, the range checks, `ended_at ≥ started_at`, `rep_min ≤ rep_max`) → `::test_named_constraints_exist`
 
 The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py`):
-- [x] AC19 Given contract text whose newest version entry is not `0.1.1`, when the contract is loaded, then the loader refuses it, so a contract bump fails AC13–AC18 until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
+- [x] AC19 Given contract text whose newest version entry is not `0.1.1`, when the contract is loaded, then the loader refuses it, so a contract bump fails the tests that read the contract (AC13, AC15, AC22) until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
 - [x] AC20 Given small bad SQL written inside the test, when the same check functions used above run on it, then each problem is reported, one test per case:
   `::test_checker_flags_a_syntax_error` · `::test_checker_flags_an_unknown_statement_kind` ·
   `::test_checker_flags_a_table_without_rls` · `::test_checker_flags_rls_disabled_by_a_later_file` ·

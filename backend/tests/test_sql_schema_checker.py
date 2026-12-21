@@ -212,7 +212,7 @@ def test_checker_keeps_type_modifiers_in_the_column_type():
         "create index notes_live_idx on public.notes (user_id) where body <> '';",
         "create table public.more_notes () inherits (public.notes);",
         "create unlogged table public.scratch (id uuid primary key);",
-        "create temporary table scratch (id uuid primary key);",
+        "create temporary table pg_temp.scratch (id uuid primary key);",
         "create table public.by_day (id uuid, day date) partition by range (day);",
         "create table public.one_day partition of public.notes for values in ('x');",
         "create table public.typed of public.some_type;",
