@@ -33,3 +33,8 @@ __pycache__/
 .vscode/
 *.log
 .claude/settings.local.json
+!.env.example
+CLAUDE.local.md
+.claude/tmp/
+*.xctestproducts
+*.xcresult

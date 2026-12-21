@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "MobileBuildMCP": {
+      "command": "npx",
+      "args": ["-y", "mobilebuildmcp@2.7.1", "mcp"],
+      "env": {
+        "SENTRY_DISABLED": "true"
+      }
+    }
+  }
+}

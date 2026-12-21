@@ -1,0 +1,20 @@
+{
+  "_about": "Synthetic 17-year-old lifter for under-18 rules. Turns 18 on 2027-03-02, so tests can check the day before and the day of.",
+  "profile": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "birth_date": "2009-03-02",
+    "sex": "female",
+    "height_cm": 165.0,
+    "goal": "cut",
+    "experience": "intermediate",
+    "display_units": "lb",
+    "time_zone": "America/Chicago",
+    "locale": "en_US"
+  },
+  "weigh_ins": [
+    {"date": "2026-11-10", "weight_kg": 61.2},
+    {"date": "2026-11-11", "weight_kg": 61.0}
+  ],
+  "requested_deficit_kcal": 600,
+  "_expect": "every target, adaptive update and coach proposal clamps the deficit to 300 kcal"
+}
