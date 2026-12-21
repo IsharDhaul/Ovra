@@ -10,7 +10,7 @@ let package = Package(
         .library(name: "OvraCore", targets: ["OvraCore"])
     ],
     targets: [
-        .target(name: "OvraCore"),
+        .target(name: "OvraCore", resources: [.copy("Resources/exercises.json")]),
         .testTarget(name: "OvraCoreTests", dependencies: ["OvraCore"]),
     ],
     swiftLanguageModes: [.v6]

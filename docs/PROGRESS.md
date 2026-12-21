@@ -12,7 +12,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- (none)
+- WT2 · exercise-library: 80-exercise library, Exercise types and custom exercises in OvraCore; PR open, waiting for Ishar ([spec](features/exercise-library.md))
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
