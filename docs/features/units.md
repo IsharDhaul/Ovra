@@ -118,57 +118,57 @@ public enum LoggedWeight {
 ## Acceptance criteria
 Tests live in `ios/OvraCore/Tests/OvraCoreTests/Units/`. Fixture weights come from
 `fixtures/demo_lifter.json` (102.06 kg bench, 27.22 kg dumbbell press) via `Fixtures`.
-- [ ] AC1 Given 1 lb, when converted to kg, then the result is exactly 0.45359237; and 1 kg is
+- [x] AC1 Given 1 lb, when converted to kg, then the result is exactly 0.45359237; and 1 kg is
   1 ÷ 0.45359237 lb → `OvraCoreTests/UnitsTests/poundIsExactly0_45359237Kilograms()`
-- [ ] AC2 Given every quarter-pound value from 0 to 1000 lb, when stored as kg and read back in lb,
+- [x] AC2 Given every quarter-pound value from 0 to 1000 lb, when stored as kg and read back in lb,
   then it is within 1e-9 of the entered value, and rounding it with a 0.25 lb total step gives the
   entered value exactly; the same holds for every 0.25 kg value from 0 to 500 kg read back in kg
   → `OvraCoreTests/UnitsTests/lbToKgToLbRoundTripsExactly()`,
   `OvraCoreTests/UnitsTests/kgToLbToKgRoundTripsExactly()`
-- [ ] AC3 Given the demo lifter's sets (102.06 kg bench, 27.22 kg dumbbell press), when rounded with a
+- [x] AC3 Given the demo lifter's sets (102.06 kg bench, 27.22 kg dumbbell press), when rounded with a
   2.5 lb per-side step and dumbbell sizes 5–100 lb in 5 lb steps (passed in by the test), then they
   show as exactly 225 lb and 60 lb → `OvraCoreTests/UnitsTests/demoLifterWeightsShowAs225And60()`
-- [ ] AC4 Given a stored 102.06 kg, when rounded for display with a 2.5 lb per-side step, then the
+- [x] AC4 Given a stored 102.06 kg, when rounded for display with a 2.5 lb per-side step, then the
   result is 225 lb and the stored `Weight` still reads 102.06 kg; and the rounded result's
   `weight.kilograms` is 225 × 0.45359237, not 102.06
   → `OvraCoreTests/UnitsTests/displayRoundsToPlateStepWithoutChangingStoredValue()`
-- [ ] AC5 Given the demo lifter's 102.06 kg bench and a 2.5 lb per-side step, when asked for the
+- [x] AC5 Given the demo lifter's 102.06 kg bench and a 2.5 lb per-side step, when asked for the
   next weight, then it is exactly 230 lb (not 227.6); given 100 kg and a 1.25 kg per-side step, it is
   102.5 kg; given 100 lb and a 5 lb total machine step, it is 105 lb
   → `OvraCoreTests/StepTests/progressionIncrementUsesDisplayUnit()`
-- [ ] AC5b Given a weight that isn't loadable, when asked for the next weight, then it is one step
+- [x] AC5b Given a weight that isn't loadable, when asked for the next weight, then it is one step
   above the nearest loadable weight: 223 lb → 230 lb, 102.05 kg (224.98 lb) → 230 lb, both with a
   2.5 lb per-side step → `OvraCoreTests/StepTests/nextIsOneStepAboveWhatTheLifterSees()`
-- [ ] AC5c Given a 2.5 kg total step, when 20 kg is rounded and stepped, then the results are in kg
+- [x] AC5c Given a 2.5 kg total step, when 20 kg is rounded and stepped, then the results are in kg
   (20 kg, then 22.5 kg), whatever the lifter's display unit
   → `OvraCoreTests/StepTests/roundingHappensInTheStepsUnit()`
-- [ ] AC6 Given dumbbells [10, 12.5, 15, 20, 25] lb, when asked for the next weight after 15 lb, then
+- [x] AC6 Given dumbbells [10, 12.5, 15, 20, 25] lb, when asked for the next weight after 15 lb, then
   it is 20 lb (the next size, not 15 + a fixed step); after 17 lb (nearest 15) it is 20 lb; and
   nearest to 13 lb is 12.5 lb → `OvraCoreTests/StepTests/dumbbellStepGoesToNextAvailableSize()`;
   after 24 lb (nearest 25) it is nil → `OvraCoreTests/StepTests/nextAfterLargestSizeIsNil()`
-- [ ] AC7 Given a 5 lb loadable increment, when rounding 227.5 lb (entered in lb and stored as kg),
+- [x] AC7 Given a 5 lb loadable increment, when rounding 227.5 lb (entered in lb and stored as kg),
   227.5 + 1e-12 and 227.5 − 1e-12, then all give 225 lb; 227.6 gives 230; 227.4 gives 225; and a
   value 1e-12 below a multiple rounds to that multiple
   → `OvraCoreTests/StepTests/halfwayRoundsDownToTheLighterLoadDespiteFloatingPointError()`
-- [ ] AC8 Given −18.14 kg with a 5 lb total step, when rounded, then it is −40 lb and the next weight
+- [x] AC8 Given −18.14 kg with a 5 lb total step, when rounded, then it is −40 lb and the next weight
   up is −35 lb; −37.5 lb rounds to −40 lb; 0 rounds to 0 and the next weight up is 5 lb
   → `OvraCoreTests/StepTests/assistanceRoundsSymmetricallyAndStepsTowardLessAssistance()`
-- [ ] AC9 Given the OvraCore sources, when searched, then the literal 0.45359237 appears only in
+- [x] AC9 Given the OvraCore sources, when searched, then the literal 0.45359237 appears only in
   `Units/Weight.swift` and 2.2046 appears nowhere → `OvraCoreTests/UnitsTests/conversionFactorLivesInOnePlace()`
   (reads the Swift files under `Sources/OvraCore/` from the test's `#filePath`, so it runs on Linux CI too)
-- [ ] AC10 Given NaN or infinity, `Weight` returns nil → `OvraCoreTests/UnitsTests/nonFiniteWeightIsRejected()`;
+- [x] AC10 Given NaN or infinity, `Weight` returns nil → `OvraCoreTests/UnitsTests/nonFiniteWeightIsRejected()`;
   given a step value of 0, a negative value, NaN, infinity, an empty size list or a non-positive size,
   `Step` construction throws; sizes [25, 10, 10, 15] become [10, 15, 25]
   → `OvraCoreTests/StepTests/invalidStepsAreRejected()`
-- [ ] AC11 Given each Step kind, when encoded to JSON and decoded, then it is unchanged and matches
+- [x] AC11 Given each Step kind, when encoded to JSON and decoded, then it is unchanged and matches
   contract 0.1.1 exactly (`{"kind":"per_side","value":2.5,"unit":"lb"}`,
   `{"kind":"total",...}`, `{"kind":"next_available","sizes":[...],"unit":"lb"}`); JSON with a zero
   step, an empty size list or an unknown `kind` fails to decode
   → `OvraCoreTests/StepTests/stepJSONMatchesContractShape()`
-- [ ] AC12 Given 225 lb and 222 lb entered in lb and stored as kg, when shown in lb with a 2.5 lb
+- [x] AC12 Given 225 lb and 222 lb entered in lb and stored as kg, when shown in lb with a 2.5 lb
   per-side step, then they show exactly 225 and 222 (222 is not rounded to 220)
   → `OvraCoreTests/UnitsTests/loggedSetShowsWhatWasEntered()`
-- [ ] AC13 Given 100 kg entered in kg, when shown in lb with a 2.5 lb per-side step, then it shows
+- [x] AC13 Given 100 kg entered in kg, when shown in lb with a 2.5 lb per-side step, then it shows
   220 lb; with `enteredIn` nil it also shows 220 lb
   → `OvraCoreTests/UnitsTests/loggedSetRoundsToStepAfterUnitSwitch()`
 

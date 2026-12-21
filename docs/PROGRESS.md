@@ -12,7 +12,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT1 · `units`: spec approved (docs/features/units.md), building on `feat/units`; contract 0.1.1 in PR #9
+- WT1 · `units`: built on `feat/units`, PR open for Ishar (tier 2); contract 0.1.1 in PR #9
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
