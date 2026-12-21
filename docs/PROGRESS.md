@@ -13,6 +13,7 @@ Keep it short: one line per item, link the spec or PR.
 
 ## In progress
 - WT3 · `training-schema` (tier 3): spec approved 2026-12-20; four migrations, static checker and 61 new fast tests built, review passed both stages; PR open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync` after merge; database tests D1–D9 once a database exists.
+- WT2 · exercise-library: 80-exercise library, Exercise types and custom exercises in OvraCore; PR open, waiting for Ishar ([spec](features/exercise-library.md))
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
