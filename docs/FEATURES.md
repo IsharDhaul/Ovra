@@ -1,6 +1,6 @@
 # Ovra — Feature map
 
-41 features in 8 areas. Phase 1 = MVP (log food, log workouts, see today). Phase 2 = wearables and depth. Phase 3 = AI coach. Phase 4 = launch and subscription. Each feature gets its own spec in `docs/features/<name>.md` (from `_TEMPLATE.md`) with acceptance criteria before it is built. The `<name>` is the slug in the first column.
+42 features in 8 areas. Phase 1 = MVP (log food, log workouts, see today). Phase 2 = wearables and depth. Phase 3 = AI coach. Phase 4 = launch and subscription. Each feature gets its own spec in `docs/features/<name>.md` (from `_TEMPLATE.md`) with acceptance criteria before it is built. The `<name>` is the slug in the first column.
 
 | Slug | Area | Feature | What it does | Phase |
 | --- | --- | --- | --- | --- |
@@ -8,6 +8,7 @@
 | onboarding-profile | Account | Onboarding profile | Age, sex, height, weight, goal (cut, maintain, bulk), experience | 1 |
 | starting-targets | Account | Starting targets | First calorie and macro targets from the profile | 1 |
 | settings-and-units | Account | Settings and units | kg or lb, notifications, connected apps | 1 |
+| units | Account | Units and step rounding | kg/lb conversion, rounding to the lifter's plate or step, Step type (OvraCore only) | 1 |
 | delete-and-export | Account | Delete account and export data | Required by the App Store; user owns their data | 1 |
 | daily-dashboard | Today | Daily dashboard | Calories and macros left, today's workout, readiness at a glance | 1 |
 | coach-card | Today | Coach card | The day's main insight and any suggestion waiting for approval | 3 |
