@@ -1,0 +1,14 @@
+name: ovracore
+on:
+  pull_request:
+    paths: ["ios/OvraCore/**", "fixtures/**", ".github/workflows/ovracore.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ios/OvraCore
+      - run: swift format lint --recursive --strict ios/OvraCore
