@@ -24,7 +24,7 @@ from pglast.stream import RawStream
 OWNER_TEST = "(SELECT auth.uid()) = user_id"
 OWNER_PRIVILEGES = frozenset({"select", "insert", "update"})
 APP_ROLES = frozenset({"anon", "authenticated"})
-SUPPORTED_CONTRACT_VERSION = "0.1.0"
+SUPPORTED_CONTRACT_VERSION = "0.1.1"
 
 _FILENAME = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
 _TYPE_NAMES = {

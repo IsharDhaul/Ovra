@@ -92,6 +92,7 @@ EXPECTED = {
         "workout_exercise_id": ("uuid", True),
         "position": ("integer", True),
         "kind": ("text", True),
+        "entered_unit": ("text", False),
         "weight_kg": ("double precision", False),
         "reps": ("integer", True),
         "rir": ("integer", False),
@@ -119,6 +120,7 @@ SMALL_LISTS = {
     ("public.exercises", "exercises_load_type_known"): {"external", "bodyweight"},
     ("public.sets", "sets_kind_known"): {"warmup", "working"},
     ("public.sets", "sets_side_known"): {"left", "right"},
+    ("public.sets", "sets_entered_unit_known"): {"kg", "lb"},
     ("public.profiles", "profiles_display_units_known"): {"kg", "lb"},
     ("public.profiles", "profiles_e1rm_formula_known"): {"epley", "brzycki"},
 }
@@ -279,6 +281,7 @@ REVIEWED_CHECKS = {
     "OR exercise_id ~ '^[a-z][a-z0-9_]*$'",
     "sets_position_range": "position >= 0",
     "sets_kind_known": "kind IN ('warmup', 'working')",
+    "sets_entered_unit_known": "entered_unit IN ('kg', 'lb')",
     "sets_weight_kg_finite": "weight_kg NOT IN ('NaN', 'Infinity', '-Infinity')",
     "sets_reps_range": "reps >= 0",
     "sets_rir_range": "rir BETWEEN 0 AND 4",
