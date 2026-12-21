@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  ovracore:
     runs-on: ubuntu-latest
     container: swift:6.1
     steps:
