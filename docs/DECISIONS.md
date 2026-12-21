@@ -6,6 +6,10 @@ one that says which it replaces.
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
 | 2026-12-20 | Vendor three iOS UI skills (swiftui-pro, swiftui-design-principles, ios-accessibility), pinned, wired into plan-review, qa-ios and the reviewer | Install globally; UI/UX Pro Max; impeccable; AvdLee SwiftUI Expert | UI quality matters most to users; these three are native-iOS, MIT, script-free; pinning keeps updates reviewed |
+| 2026-12-20 | RIR optional, offered by a one-tap card when a set is ticked done | Required on every working set | Fast mid-workout logging while still collecting effort data |
+| 2026-12-20 | Rest timer auto-starts per exercise (default in settings), Lock Screen countdown, "no rest" for supersets | Manual timer | Matches Strong, Boostcamp and Jefit; fewer taps |
+| 2026-12-20 | Estimated 1RM: Epley default, Brzycki selectable; only working sets of 1–10 reps count for e1RM and PRs | Both always; all sets | Estimates get unreliable at high reps; warm-ups would distort PRs |
+| 2026-12-20 | Own list of ~80 exercises plus user custom exercises (optional "based on" link, separate history) | Import an open database | Avoids licence issues; lifters invent gym-specific variations |
 | 2026-12-20 | Progression is a per-exercise rule the user sets (rep range, effort, when to add weight, step size); Ovra suggests next session's numbers and the user decides. Default 5–8 reps to failure or 1 RIR, add weight when the first working set reaches 9+, barbell 2.5 lb a side | One fixed double-progression rule for everyone | Progressive overload differs by lifter and by exercise; science-based lifters expect control |
 | 2026-12-20 | Product rule 3 reworded: next-session numbers are suggestions the user can change; plan changes still need approval | Keep "routine progression is automatic" | Matches the per-exercise rule decision |
 | 2026-12-20 | Phase 1 order: training first, solo use (no TestFlight), barcode scanning later, up to three parallel lanes, overnight loops allowed with turn limits | Food first; friends on TestFlight early | See docs/PHASE1.md |
