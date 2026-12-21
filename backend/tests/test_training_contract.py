@@ -233,3 +233,64 @@ def test_named_constraints_exist(schema):
         expected[table].add(constraint)
     for table, names in expected.items():
         assert set(schema.tables[table].checks) == names, table
+
+
+# Every CHECK as Postgres's parser prints it (the long enumeration lists are covered above).
+# A static test can't run a constraint, so it pins the reviewed wording instead: loosening
+# `reps >= 0` to `reps >= -5` fails here. Behaviour is proven by D7 once a database exists.
+REVIEWED_CHECKS = {
+    "profiles_display_units_known": "display_units IN ('kg', 'lb')",
+    "profiles_e1rm_formula_known": "e1rm_formula IN ('epley', 'brzycki')",
+    "profiles_default_rest_seconds_range": "default_rest_seconds >= 0",
+    "profiles_default_switch_rest_seconds_range": "default_switch_rest_seconds >= 0",
+    "profiles_default_progression_rule_object": "jsonb_typeof(default_progression_rule) = 'object'",
+    "profiles_available_dumbbells_object": "jsonb_typeof(available_dumbbells) = 'object'",
+    "exercises_id_format": "(is_custom AND id ~ "
+    "'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') OR "
+    "(NOT is_custom AND id ~ '^[a-z][a-z0-9_]*$')",
+    "exercises_custom_or_library": "(is_custom AND name IS NOT NULL AND primary_muscles IS NOT "
+    "NULL AND cardinality(primary_muscles) >= 1 AND "
+    "secondary_muscles IS NOT NULL AND equipment IS NOT NULL AND "
+    "movement_pattern IS NOT NULL AND load_type IS NOT NULL AND "
+    "is_unilateral IS NOT NULL) OR (NOT is_custom AND name IS NULL "
+    "AND primary_muscles IS NULL AND secondary_muscles IS NULL AND "
+    "equipment IS NULL AND movement_pattern IS NULL AND load_type "
+    "IS NULL AND is_unilateral IS NULL AND based_on_exercise_id IS "
+    "NULL)",
+    "exercises_name_not_empty": "btrim(name) <> ''",
+    "exercises_load_type_known": "load_type IN ('external', 'bodyweight')",
+    "exercises_based_on_exercise_id_format": "based_on_exercise_id ~ '^[a-z][a-z0-9_]*$'",
+    "exercises_rest_seconds_range": "rest_seconds >= 0",
+    "exercises_switch_rest_seconds_range": "switch_rest_seconds >= 0",
+    "exercises_progression_rule_object": "jsonb_typeof(progression_rule) = 'object'",
+    "templates_name_not_empty": "btrim(name) <> ''",
+    "template_exercises_position_range": "position >= 0",
+    "template_exercises_exercise_id_format": "exercise_id ~ "
+    "'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' "
+    "OR exercise_id ~ '^[a-z][a-z0-9_]*$'",
+    "template_exercises_target_sets_range": "target_sets >= 1",
+    "template_exercises_rep_range": "rep_min >= 1 AND rep_max >= 1 AND rep_min <= rep_max",
+    "template_exercises_rest_seconds_range": "rest_seconds >= 0",
+    "workouts_ended_after_started": "ended_at >= started_at",
+    "workouts_time_zone_not_empty": "btrim(time_zone) <> ''",
+    "workout_exercises_position_range": "position >= 0",
+    "workout_exercises_exercise_id_format": "exercise_id ~ "
+    "'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' "
+    "OR exercise_id ~ '^[a-z][a-z0-9_]*$'",
+    "sets_position_range": "position >= 0",
+    "sets_kind_known": "kind IN ('warmup', 'working')",
+    "sets_weight_kg_finite": "weight_kg NOT IN ('NaN', 'Infinity', '-Infinity')",
+    "sets_reps_range": "reps >= 0",
+    "sets_rir_range": "rir BETWEEN 0 AND 4",
+    "sets_side_known": "side IN ('left', 'right')",
+}
+
+
+def test_checks_are_worded_as_reviewed(schema):
+    actual = {
+        name: " ".join(expression.split())
+        for table in schema.tables.values()
+        for name, expression in table.checks.items()
+        if name in REVIEWED_CHECKS
+    }
+    assert actual == REVIEWED_CHECKS

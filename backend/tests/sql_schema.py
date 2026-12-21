@@ -35,7 +35,7 @@ _TYPE_NAMES = {
     "float8": "double precision",
     "bool": "boolean",
 }
-_SERIAL_TYPES = {"smallserial", "serial", "bigserial"}
+_SERIAL_TYPES = {"smallserial", "serial", "bigserial", "serial2", "serial4", "serial8"}
 _ON_DELETE = {
     "c": "cascade",
     "a": "no action",
@@ -164,7 +164,11 @@ def _table(schema: Schema, file: str, relation: ast.RangeVar, what: str) -> Tabl
 
 def _type(type_name: ast.TypeName) -> str:
     base = type_name.names[-1].sval
-    return _TYPE_NAMES.get(base, base) + ("[]" if type_name.arrayBounds else "")
+    # Modifiers stay in the name: timestamptz(0) rounds, so it is not the same type.
+    modifiers = (
+        f"({', '.join(_sql(m) or '' for m in type_name.typmods)})" if type_name.typmods else ""
+    )
+    return _TYPE_NAMES.get(base, base) + modifiers + ("[]" if type_name.arrayBounds else "")
 
 
 def _apply(schema: Schema, file: str, stmt: ast.Node) -> None:
@@ -174,7 +178,9 @@ def _apply(schema: Schema, file: str, stmt: ast.Node) -> None:
         case ast.AlterTableStmt() if stmt.objtype == ObjectType.OBJECT_TABLE:
             _alter_table(schema, file, stmt)
         case ast.IndexStmt():
-            if table := _table(schema, file, stmt.relation, "create index"):
+            if stmt.whereClause is not None:
+                schema.statements.append(f"{file}: partial index {stmt.idxname} is not known")
+            elif table := _table(schema, file, stmt.relation, "create index"):
                 table.indexes.append(tuple(p.name or "<expression>" for p in stmt.indexParams))
         case ast.CreatePolicyStmt():
             _create_policy(schema, file, stmt)
@@ -201,6 +207,15 @@ def _create_table(schema: Schema, file: str, stmt: ast.CreateStmt) -> None:
     if name in schema.tables:
         schema.statements.append(f"{file}: {name} is created twice")
         return
+    plain = stmt.relation.relpersistence == "p" and not (
+        stmt.inhRelations or stmt.partbound or stmt.partspec or stmt.ofTypename
+    )
+    if not plain:
+        schema.statements.append(
+            f"{file}: {name} must be a plain table (not inherited, partitioned, typed, "
+            "unlogged or temporary)"
+        )
+        return
     table = schema.tables[name] = Table(name=name, file=file)
     for element in stmt.tableElts or ():
         if isinstance(element, ast.ColumnDef):
@@ -223,6 +238,12 @@ def _add_constraint(
     schema: Schema, file: str, table: Table, constraint: ast.Constraint, column: Column | None
 ) -> None:
     own = (column.name,) if column else ()
+    enforceable = constraint.contype in (ConstrType.CONSTR_CHECK, ConstrType.CONSTR_FOREIGN)
+    unenforced = enforceable and getattr(constraint, "is_enforced", True) is False
+    if constraint.skip_validation or unenforced:
+        schema.statements.append(
+            f"{file}: {table.name} has a constraint that is `not valid` or `not enforced`"
+        )
     match constraint.contype:
         case ConstrType.CONSTR_NOTNULL if column:
             column.not_null = True
@@ -243,6 +264,11 @@ def _add_constraint(
             label = constraint.conname or f"<unnamed {len(table.checks) + 1}>"
             table.checks[label] = _sql(constraint.raw_expr) or ""
         case ConstrType.CONSTR_FOREIGN:
+            if constraint.pktable.schemaname is None:
+                schema.statements.append(
+                    f"{file}: {table.name} must name the schema of the table it references "
+                    f"({constraint.pktable.relname})"
+                )
             table.foreign_keys.append(
                 ForeignKey(
                     columns=own or _names(constraint.fk_attrs),
@@ -426,17 +452,18 @@ def owner_problems(schema: Schema) -> list[str]:
 
 
 def child_key_problems(schema: Schema) -> list[str]:
-    """A foreign key between two of our tables carries user_id on both sides."""
+    """A foreign key between two of our tables pairs user_id with user_id and hits a real key."""
     problems = []
     for table in schema.tables.values():
         for key in table.foreign_keys:
-            if key.ref_table not in schema.tables:
+            parent = schema.tables.get(key.ref_table)
+            if parent is None:
                 continue
-            if "user_id" not in key.columns or "user_id" not in key.ref_columns:
-                problems.append(
-                    f"{table.name}: foreign key {key.columns} to {key.ref_table} must include "
-                    "user_id on both sides"
-                )
+            where = f"{table.name}: foreign key {key.columns} to {key.ref_table} {key.ref_columns}"
+            if ("user_id", "user_id") not in zip(key.columns, key.ref_columns, strict=False):
+                problems.append(f"{where} must pair user_id with the parent's user_id")
+            if key.ref_columns not in (parent.primary_key, *parent.uniques):
+                problems.append(f"{where} does not match a primary or unique key of the parent")
     return problems
 
 

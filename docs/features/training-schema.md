@@ -205,9 +205,11 @@ backend/pyproject.toml, backend/uv.lock             one dev dependency (open que
 .github/workflows/backend.yml                       also run when supabase/** or docs/contracts/** change
 docs/TESTING.md, docs/PROGRESS.md, docs/DECISIONS.md, this spec
 ```
-Size: about 800 changed lines, at the one-PR limit. Kept as one PR because migrations without
-their guards would be unchecked. If it grows well past that, split in build order: first the
-checker, its tests, the dependency and the CI change; then the migrations and the contract tests.
+Size: estimated at about 800 changed lines; it came to about 2,000 (about 380 SQL, 590 checker,
+570 tests, 360 this spec, the rest docs and the lock file). Kept as one PR, as the goal asked,
+because migrations without their guards would be unchecked. The commits are in build order
+(spec, checker tests, checker, migration tests, migrations, docs, review fixes) so it can be read
+or split commit by commit.
 
 ## Product rules that apply
 - [x] 1 No model arithmetic — the schema computes nothing: no defaults, generated columns, triggers
@@ -289,6 +291,8 @@ The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py
   `::test_checker_flags_a_policy_on_the_wrong_column` · `::test_checker_flags_an_insert_policy_without_with_check` ·
   `::test_checker_flags_a_dropped_policy` · `::test_checker_flags_grant_all` ·
   `::test_checker_accepts_a_correct_owner_only_table` (so it is not simply rejecting everything)
+- [x] AC21 (added after review) Given SQL a later migration might contain, when the checker runs, then it also reports: a child key that leaves out `user_id`, pairs it with the wrong column, names its parent without a schema, or matches no unique key on the parent; `serial` columns under any alias; partial indexes; inherited, partitioned, unlogged or temporary tables; `not valid` constraints. Type modifiers such as `timestamptz(0)` stay in the column type → `::test_checker_flags_a_child_key_that_could_cross_users` · `::test_checker_flags_a_child_key_with_no_matching_unique_key_on_the_parent` · `::test_checker_accepts_a_child_key_that_carries_the_owner` · `::test_checker_flags_a_serial_column_as_filled_in_by_the_database` · `::test_checker_keeps_type_modifiers_in_the_column_type` · `::test_checker_flags_table_and_index_forms_it_does_not_model`
+- [x] AC22 (added after review) Every CHECK reads exactly as reviewed, so loosening one (say `reps >= 0` to `reps >= -5`) fails → `backend/tests/test_training_contract.py::test_checks_are_worded_as_reviewed`
 
 Gates: `make test-backend` and `make lint-backend` exit 0; `make pr-tier` prints Tier 3.
 

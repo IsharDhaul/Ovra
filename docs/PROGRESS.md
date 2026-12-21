@@ -12,7 +12,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT3 · `training-schema` (tier 3): spec approved 2026-12-20; four migrations, static checker and 38 new fast tests built; PR open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync` after merge; database tests D1–D9 once a database exists.
+- WT3 · `training-schema` (tier 3): spec approved 2026-12-20; four migrations, static checker and 56 new fast tests built, review passed both stages; PR open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync` after merge; database tests D1–D9 once a database exists.
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)

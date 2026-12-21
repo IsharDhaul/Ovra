@@ -142,3 +142,76 @@ def test_loader_refuses_an_unknown_contract_version():
     bumped = text.rstrip() + "\n- 9.9.9 · 2027-01-01 · a later version\n"
     with pytest.raises(s.ContractVersionError):
         s.load_contract(bumped)
+
+
+# Found by review: ways an unsafe later migration could have slipped past the checks.
+
+PARENT_AND_CHILD = (
+    GOOD.replace("body text not null\n", "body text not null,\n  unique (id, user_id)\n")
+    + """
+create table public.replies (
+  id uuid primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  note_id uuid not null,
+  FOREIGN_KEY
+);
+"""
+)
+
+
+def child(foreign_key: str) -> s.Schema:
+    return schema(PARENT_AND_CHILD.replace("FOREIGN_KEY", foreign_key))
+
+
+def test_checker_accepts_a_child_key_that_carries_the_owner():
+    built = child("foreign key (note_id, user_id) references public.notes (id, user_id)")
+    assert s.child_key_problems(built) == []
+    assert s.statement_problems(built) == []
+
+
+@pytest.mark.parametrize(
+    "foreign_key",
+    [
+        "foreign key (note_id) references public.notes (id)",
+        "foreign key (note_id) references notes (id)",
+        "foreign key (note_id, user_id) references notes (id, user_id)",
+        "foreign key (note_id, user_id) references public.notes (user_id, id)",
+        "foreign key (user_id, note_id) references public.notes (id, user_id)",
+    ],
+)
+def test_checker_flags_a_child_key_that_could_cross_users(foreign_key):
+    built = child(foreign_key)
+    assert s.child_key_problems(built) + s.statement_problems(built) != []
+
+
+def test_checker_flags_a_child_key_with_no_matching_unique_key_on_the_parent():
+    built = schema(
+        PARENT_AND_CHILD.replace(",\n  unique (id, user_id)", "").replace(
+            "FOREIGN_KEY", "foreign key (note_id, user_id) references public.notes (id, user_id)"
+        )
+    )
+    assert s.child_key_problems(built) != []
+
+
+@pytest.mark.parametrize("kind", ["serial", "serial4", "serial8", "bigserial", "smallserial"])
+def test_checker_flags_a_serial_column_as_filled_in_by_the_database(kind):
+    built = changed("body text not null", f"body text not null,\n  n {kind}")
+    assert s.default_problems(built) != []
+
+
+def test_checker_keeps_type_modifiers_in_the_column_type():
+    built = changed("body text not null", "body text not null,\n  at timestamptz(0)")
+    assert built.tables["public.notes"].columns["at"].type == "timestamptz(0)"
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "create index notes_live_idx on public.notes (user_id) where body <> '';",
+        "create table public.more_notes () inherits (public.notes);",
+        "create unlogged table public.scratch (id uuid primary key);",
+        "alter table public.notes add constraint c check (body <> '') not valid;",
+    ],
+)
+def test_checker_flags_table_and_index_forms_it_does_not_model(statement):
+    assert s.statement_problems(schema(GOOD + statement)) != []
