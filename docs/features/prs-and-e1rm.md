@@ -118,47 +118,47 @@ public enum PersonalRecords {
 Tests live in `ios/OvraCore/Tests/OvraCoreTests/Progression/`. Values compare within 1e-9 kg.
 The worked example uses `fixtures/demo_lifter.json` (bench 102.06 kg: w-0001 8/7/6 reps, w-0002 9/8/8);
 other cases build sets in the test.
-- [ ] AC1 Given 100 kg × 5, then Epley gives 116.666… kg and Brzycki 112.5 kg
+- [x] AC1 Given 100 kg × 5, then Epley gives 116.666… kg and Brzycki 112.5 kg
   → `OneRepMaxTests/epleyAndBrzyckiMatchTheirFormulas()`
-- [ ] AC2 Given 100 kg × 1, then both formulas give exactly 100 kg
+- [x] AC2 Given 100 kg × 1, then both formulas give exactly 100 kg
   → `OneRepMaxTests/singleRepIsTheWeightLifted()`
-- [ ] AC3 Given 0, 11 or −1 reps, then the estimate is nil → `OneRepMaxTests/onlyOneToTenRepsGetAnEstimate()`
-- [ ] AC4 Given a load of 0 or below (bodyweight with more assistance than body weight), then the estimate is nil
+- [x] AC3 Given 0, 11 or −1 reps, then the estimate is nil → `OneRepMaxTests/onlyOneToTenRepsGetAnEstimate()`
+- [x] AC4 Given a load of 0 or below (bodyweight with more assistance than body weight), then the estimate is nil
   → `OneRepMaxTests/noEstimateForZeroOrNegativeLoad()`
-- [ ] AC5 Given the demo lifter's w-0001 as history and w-0002 as the session, then the PRs are exactly:
+- [x] AC5 Given the demo lifter's w-0001 as history and w-0002 as the session, then the PRs are exactly:
   bench e1RM 132.678 kg (Epley, previous best 129.276 kg) and bench rep PR 102.06 kg × 9 (previous 8);
   no heaviest-weight PR; with Brzycki the e1RM PR is 131.22 kg (previous 126.695…)
   → `PersonalRecordTests/demoLifterSecondPushDaySetsE1RMAndRepPRs()`
-- [ ] AC6 Given an exercise's first session (demo lifter w-0001 with no history), then there are no PRs
+- [x] AC6 Given an exercise's first session (demo lifter w-0001 with no history), then there are no PRs
   → `PersonalRecordTests/firstSessionIsABaselineNotAPR()`
-- [ ] AC7 Given history 100 kg × 5, when the session has 102.5 kg × 3, then there is a heaviest-weight PR
+- [x] AC7 Given history 100 kg × 5, when the session has 102.5 kg × 3, then there is a heaviest-weight PR
   (102.5, previous 100) and no e1RM PR (112.75 < 116.67) and no rep PR
   → `PersonalRecordTests/heavierLoadIsAHeaviestWeightPR()`
-- [ ] AC8 Given history 100 × 8 and 105 × 5, then a session of 100 × 9 has a rep PR (previous 8); a
+- [x] AC8 Given history 100 × 8 and 105 × 5, then a session of 100 × 9 has a rep PR (previous 8); a
   separate session of 102.5 × 6 has a rep PR (previous 5, from the heavier 105); a session of 100 × 8
   has none → `PersonalRecordTests/moreRepsAtThisLoadOrHeavierIsARepPR()`
-- [ ] AC9 Given a session that only equals the earlier bests (same e1RM, same top load, same reps),
+- [x] AC9 Given a session that only equals the earlier bests (same e1RM, same top load, same reps),
   then there are no PRs → `PersonalRecordTests/equallingABestIsNotAPR()`
-- [ ] AC10 Given a warm-up of 120 × 3 in history, a 130 × 1 warm-up and a 100 × 12 working set in the
+- [x] AC10 Given a warm-up of 120 × 3 in history, a 130 × 1 warm-up and a 100 × 12 working set in the
   session, and history 100 × 5 working, when the session also has 110 × 2 working, then the
   heaviest-weight PR is 110 with previous best 100 (not 120), and no PR points at the warm-up or the
   12-rep set → `PersonalRecordTests/warmUpsAndHighRepSetsNeverCount()`
-- [ ] AC11 Given history 100 × 5, when the session has 105 × 5 and 107.5 × 3, then there is one
+- [x] AC11 Given history 100 × 5, when the session has 105 × 5 and 107.5 × 3, then there is one
   heaviest-weight PR (107.5) and one e1RM PR (the 105 × 5 set, 122.5 kg)
   → `PersonalRecordTests/onePRPerKindPerExercisePerSession()`
-- [ ] AC12 Given a unilateral exercise with left 20 × 10 and right 20 × 10 in history, when the session
+- [x] AC12 Given a unilateral exercise with left 20 × 10 and right 20 × 10 in history, when the session
   has left 22.5 × 8 and right 20 × 10, then only the left side has PRs
   → `PersonalRecordTests/sidesAreTrackedSeparately()`
-- [ ] AC13 Given a pull-up (bodyweight) with weigh-in 80 kg, history −20 kg × 8 (assisted, load 60),
+- [x] AC13 Given a pull-up (bodyweight) with weigh-in 80 kg, history −20 kg × 8 (assisted, load 60),
   when the session has 0 × 8, then there is a heaviest-weight PR at load 80 kg and an e1RM PR, both
   using load = weigh-in + added weight → `PersonalRecordTests/bodyweightLoadIsWeighInPlusAddedWeight()`
-- [ ] AC14 Given weigh-ins 80 kg on 2026-11-11 and 79 kg on 2026-11-12, when a session starts
+- [x] AC14 Given weigh-ins 80 kg on 2026-11-11 and 79 kg on 2026-11-12, when a session starts
   2026-11-12 00:30 in America/New_York (05:30 UTC), then its load uses 79 kg; when it starts
   2026-11-11 23:30 New York (2026-11-12 04:30 UTC), it uses 80 kg
   → `PersonalRecordTests/weighInIsTheLatestOnOrBeforeTheSessionsLocalDay()`
-- [ ] AC15 Given a bodyweight exercise and no weigh-ins, then there is no e1RM and no heaviest-weight PR,
+- [x] AC15 Given a bodyweight exercise and no weigh-ins, then there is no e1RM and no heaviest-weight PR,
   but 0 × 10 after a best of 0 × 8 is a rep PR → `PersonalRecordTests/noWeighInMeansRepPRsOnly()`
-- [ ] AC16 Given history passed in any order and a session that started after the one being checked,
+- [x] AC16 Given history passed in any order and a session that started after the one being checked,
   then the result is the same and the later session is ignored
   → `PersonalRecordTests/onlyEarlierSessionsCountInAnyOrder()`
 
