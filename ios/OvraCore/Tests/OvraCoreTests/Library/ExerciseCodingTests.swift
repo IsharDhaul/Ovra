@@ -60,9 +60,23 @@ import Testing
     // AC23
     @Test(arguments: IDKindMismatch.allCases)
     func idKindMustMatchIsCustom(_ mismatch: IDKindMismatch) {
-        #expect(throws: (any Error).self) {
+        #expect(throws: mismatch.expectedError) {
             try JSONDecoder().decode(Exercise.self, from: Data(mismatch.json.utf8))
         }
+    }
+
+    @Test func matchingIdKindDecodes() throws {
+        let library = try JSONDecoder().decode(
+            Exercise.self, from: Data(IDKindMismatch.json(id: "cable_fly", isCustom: false).utf8))
+        #expect(!library.isCustom)
+        let custom = try JSONDecoder().decode(
+            Exercise.self,
+            from: Data(
+                IDKindMismatch.json(
+                    id: "0b6f3c1e-8a52-4d0e-9a51-1f0e2d3c4b5a", isCustom: true,
+                    basedOn: #""machine_pec_deck""#
+                ).utf8))
+        #expect(custom.basedOnExerciseID?.rawValue == "machine_pec_deck")
     }
 
     @Test func idAcceptsSlugsAndLowercaseUUIDsOnly() {
@@ -82,17 +96,30 @@ enum IDKindMismatch: String, CaseIterable, Sendable {
     case libraryWithBasedOn
 
     var json: String {
-        let (id, isCustom, basedOn): (String, Bool, String) =
-            switch self {
-            case .customWithSlugID: ("cable_fly", true, "null")
-            case .libraryWithUUID: ("0b6f3c1e-8a52-4d0e-9a51-1f0e2d3c4b5a", false, "null")
-            case .libraryWithBasedOn: ("cable_fly", false, #""machine_pec_deck""#)
-            }
-        return """
-            {"id": "\(id)", "name": "Cable fly", "primary_muscles": ["chest"],
-             "secondary_muscles": [], "equipment": "cable", "movement_pattern": "isolation",
-             "load_type": "external", "is_unilateral": false, "is_custom": \(isCustom),
-             "based_on_exercise_id": \(basedOn)}
-            """
+        switch self {
+        case .customWithSlugID: Self.json(id: "cable_fly", isCustom: true)
+        case .libraryWithUUID: Self.json(id: Self.uuid, isCustom: false)
+        case .libraryWithBasedOn:
+            Self.json(id: "cable_fly", isCustom: false, basedOn: #""machine_pec_deck""#)
+        }
+    }
+
+    var expectedError: ExerciseValidationError {
+        switch self {
+        case .customWithSlugID: .idKindMismatch(exercise: "cable_fly")
+        case .libraryWithUUID: .idKindMismatch(exercise: Self.uuid)
+        case .libraryWithBasedOn: .basedOnNotAllowed(exercise: "cable_fly")
+        }
+    }
+
+    static let uuid = "0b6f3c1e-8a52-4d0e-9a51-1f0e2d3c4b5a"
+
+    static func json(id: String, isCustom: Bool, basedOn: String = "null") -> String {
+        """
+        {"id": "\(id)", "name": "Cable fly", "primary_muscles": ["chest"],
+         "secondary_muscles": [], "equipment": "cable", "movement_pattern": "isolation",
+         "load_type": "external", "is_unilateral": false, "is_custom": \(isCustom),
+         "based_on_exercise_id": \(basedOn)}
+        """
     }
 }

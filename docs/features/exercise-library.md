@@ -44,7 +44,9 @@ Field names follow docs/contracts/training-model.md (camelCase in Swift, snake_c
 - `ExerciseLibrary`: `bundled()` loads and validates the resource; `init(data:)` does the same for
   any JSON (used by tests); `exercises` sorted by id; `exercise(id:) -> Exercise?`.
 - `CustomExercise.make(...)`: builds a validated custom `Exercise` (rules under AC16–AC21).
-- `ExerciseValidationError`: one case per rule, each naming the exercise id (and field or value).
+- `ExerciseValidationError`: one case per rule. Cases about one entry name its id (and field or
+  value); `nameTaken` names the clashing name, `unknownBase` the base id, and `notAnArrayOfObjects`
+  is about the whole file.
 
 ### Library file rules
 - One JSON array, one exercise per line, sorted by `id` (keeps the diff of an 80-entry file ~80 lines).

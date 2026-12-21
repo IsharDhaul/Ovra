@@ -112,6 +112,12 @@ import Testing
                 secondaryMuscles: [.chest], equipment: .cable, movementPattern: .isolation,
                 library: library)
         }
+        #expect(throws: ExerciseValidationError.repeatedMuscle(exercise: id, muscle: .triceps)) {
+            try CustomExercise.make(
+                id: uuid, name: "Mystery lift", primaryMuscles: [.chest],
+                secondaryMuscles: [.triceps, .triceps], equipment: .cable,
+                movementPattern: .isolation, library: library)
+        }
         #expect(throws: ExerciseValidationError.missingField(exercise: id, field: "equipment")) {
             try CustomExercise.make(
                 id: uuid, name: "Mystery lift", primaryMuscles: [.chest],
