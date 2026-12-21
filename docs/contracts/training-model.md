@@ -32,6 +32,7 @@ Status: **draft**. Items marked ❓ wait for Ishar's answer.
 | `is_custom` | bool | |
 | `based_on_exercise_id` | slug? | custom only; counts toward the same muscles; history stays separate |
 | `rest_seconds` | int? | null = user's default rest; 0 = no timer (supersets) |
+| `switch_rest_seconds` | int? | unilateral only: short rest after the first side, before the second; null = user's default switch rest. The full `rest_seconds` timer starts once both sides are ticked |
 | `progression_rule` | ProgressionRule? | null = user's default rule |
 
 **Muscle:** chest, front_delts, side_delts, rear_delts, triceps, biceps, forearms, lats, upper_back,
@@ -90,7 +91,7 @@ PRs and estimated 1RM use only `working` sets with 1–10 reps (Epley by default
 then added weight going up, on one continuous line. With no weigh-in yet, PRs use reps only.
 
 ## User training settings
-`display_units` (kg/lb) · `default_rest_seconds` · `default_progression_rule` · `e1rm_formula`
+`display_units` (kg/lb) · `default_rest_seconds` · `default_switch_rest_seconds` · `default_progression_rule` · `e1rm_formula`
 (epley/brzycki) · `available_dumbbells` (for `next_available` steps) · ❓ Q3 for template edits.
 
 ## Open questions
