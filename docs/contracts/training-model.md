@@ -14,7 +14,9 @@ Status: **agreed 2026-12-20** (all questions answered by Ishar).
   never a hard delete, so deletes sync like edits).
 - **Times** are UTC ISO-8601 instants plus the IANA `time_zone` they were logged in (R2).
 - **Weights are stored in kilograms** as full-precision numbers. Display units and rounding live in
-  OvraCore and settings, never in stored data (R1).
+  OvraCore and settings, never in stored data (R1). A logged weight is shown as it was entered; it is
+  rounded to the lifter's step only when shown in the other unit, and suggestions always land on a
+  loadable weight. Halfway values round down to the lighter load (decided 2026-12-20).
 - **Derived numbers are never stored as truth.** Estimated 1RM, PRs, volume and next-session
   suggestions are computed by OvraCore from the sets. (A cache is fine; the sets are the source.)
 
@@ -50,7 +52,18 @@ isolation, carry, core.
 | `step` | Step | barbell: plates, 2.5 lb a side · dumbbell: next size · machine/cable: 5 lb total |
 
 **Step** is one of `per_side {value, unit}`, `total {value, unit}`, or `next_available {sizes, unit}`.
-Steps keep the unit the user chose (2.5 **lb**), so a lb lifter never gets 227.6 lb (R1).
+Steps keep the unit the user chose (2.5 **lb**), so a lb lifter never gets 227.6 lb (R1). Switching
+the display unit offers to convert the lifter's steps to the new unit.
+
+**Stored as JSON.** A ProgressionRule is one JSON value per exercise (and in user settings), with the
+step inside it. The server stores and syncs it without reading it; OvraCore validates it. Step JSON
+is flat with a `kind`:
+```json
+{"kind": "per_side", "value": 2.5, "unit": "lb"}
+{"kind": "total", "value": 5, "unit": "lb"}
+{"kind": "next_available", "sizes": [5, 10, 15, 20], "unit": "lb"}
+```
+`value` and every size are finite and > 0; `sizes` is non-empty; `unit` is `kg` or `lb`.
 
 ## Template
 | Field | Type | Notes |
@@ -79,6 +92,7 @@ Steps keep the unit the user chose (2.5 **lb**), so a lb lifter never gets 227.6
 | `id` | UUID | |
 | `position` | int | order within the exercise; on unilateral exercises the left and right sets of one round share a position |
 | `kind` | `warmup` · `working` | drop and failure tags come in Phase 2 |
+| `entered_unit` | `kg` · `lb` · null | the unit the weight was typed in; display only (null = unknown, shown rounded to the step) |
 | `weight_kg` | number? | `external`: the load on the bar or machine. `bodyweight`: added weight only, so 0 = bodyweight, +9.07 = a 20 lb belt, and **negative = assistance** (−18.14 = 40 lb assisted) |
 | `reps` | int | |
 | `rir` | int? | 0–4 (4 means 4+); null = not logged |
@@ -106,3 +120,4 @@ then added weight going up, on one continuous line. With no weigh-in yet, PRs us
 
 ## Versions
 - 0.1.0 · 2026-12-20 · first version: bodyweight load with negative assistance, per-side sets with switch rest, template update prompt
+- 0.1.1 · 2026-12-20 · Step JSON shape (flat, with `kind`); ProgressionRule stored as one JSON value; `Set.entered_unit`; display rounding rules
