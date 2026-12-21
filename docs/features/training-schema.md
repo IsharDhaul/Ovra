@@ -5,13 +5,13 @@
 | Slug | `training-schema` (first half of `backend-and-sync` in docs/FEATURES.md; `workout-sync` is the second) |
 | Phase | 1 (wave 1, Worktree 3) |
 | Tier | 3: `supabase/`, `.github/`, new RLS policies. Ishar approves this spec before the branch starts. |
-| Status | approved by Ishar 2026-12-20 (all six recommendations accepted); built, PR open |
+| Status | approved by Ishar 2026-12-20 (all six recommendations accepted); revision for contract 0.2.0 approved by Ishar 2026-12-21 and plan-reviewed the same day; built, PR open |
 | Branch | `feat/training-schema` |
 
 ## Summary
 Nothing changes for the lifter yet. After this ships, the repo holds the Postgres tables that store
-one user's training data (settings, exercises, templates, workouts, sets) exactly as
-docs/contracts/training-model.md 0.1.1 describes it, each locked to its owner by row-level security.
+one user's training data (settings, custom exercises, per-exercise settings, templates, workouts,
+sets) exactly as docs/contracts/training-model.md 0.2.0 describes it, each locked to its owner by row-level security.
 There is no database yet, so the fast tests read the migration files and prove three things without
 running Postgres: every file parses, every table is owner-only, and the columns match the contract.
 
@@ -27,7 +27,8 @@ None. No app code changes.
 | Data | Read / write | Where it lives | Units stored |
 |---|---|---|---|
 | User training settings | new table | `public.profiles` | seconds; display unit is a setting (`kg`/`lb`), never applied to stored data |
-| Exercise (custom, and per-user settings on library exercises) | new table | `public.exercises` | seconds |
+| Exercise (custom exercises only) | new table | `public.exercises` | none |
+| ExerciseSettings (a user's rest times and progression rule for one exercise) | new table | `public.exercise_settings` | seconds |
 | Template, TemplateExercise | new tables | `public.templates`, `public.template_exercises` | seconds |
 | Workout, WorkoutExercise | new tables | `public.workouts`, `public.workout_exercises` | UTC instant + IANA time zone |
 | Set | new table | `public.sets` | kilograms (`double precision`), UTC instant |
@@ -78,35 +79,51 @@ height and goal are not here; they arrive with `onboarding-profile` in a new mig
 creates a profile at sign-up (that would need a privileged function); the first settings sync
 inserts the row, and a user without one is valid.
 
-**`exercises`**. Key: `(user_id, id)`.
+**`exercises`** (contract: Exercise, custom exercises only). Key: `id`.
+| Column | Type | Null | Check |
+|---|---|---|---|
+| `id` | uuid | no | primary key |
+| `user_id` | uuid | no | owner column |
+| `is_custom` | boolean | no | always true |
+| `name` | text | no | not empty |
+| `primary_muscles` | text[] | no | at least one; one-dimensional; only contract Muscle values |
+| `secondary_muscles` | text[] | no | may be empty; one-dimensional; only contract Muscle values |
+| `equipment` | text | no | contract Equipment values |
+| `movement_pattern` | text | no | contract Pattern values |
+| `load_type` | text | no | `external`, `bodyweight` |
+| `is_unilateral` | boolean | no | |
+| `based_on_exercise_id` | text | yes | a library slug `^[a-z][a-z0-9_]*$` |
+| R | | | |
+
+The library (about 80 lifts) is **not** stored in the database: WT2's
+`ios/OvraCore/Resources/exercises.json` is its only source, and library exercises are not user
+records (contract 0.2.0). So every row here is a user's own exercise, with a UUID id and its full
+definition. `is_custom` is kept because it is a contract field and the phone sends it; a CHECK
+(`exercises_is_custom`) makes it always true, so a library exercise can't be stored here.
+An index on `user_id` serves "all my exercises".
+
+The muscle lists are `text[]`, and Postgres lets any array column hold a nested array such as
+`{{chest,lats}}`. Two CHECKs require one dimension (an empty `secondary_muscles` is allowed).
+
+**`exercise_settings`** (contract: ExerciseSettings). Key: `(user_id, exercise_id)`.
 | Column | Type | Null | Check |
 |---|---|---|---|
 | `user_id` | uuid | no | owner column |
-| `id` | text | no | custom: lowercase UUID · library: slug `^[a-z][a-z0-9_]*$` |
-| `is_custom` | boolean | no | |
-| `name` | text | custom: no | not empty |
-| `primary_muscles` | text[] | custom: no | at least one; only contract Muscle values |
-| `secondary_muscles` | text[] | custom: no | may be empty; only contract Muscle values |
-| `equipment` | text | custom: no | contract Equipment values |
-| `movement_pattern` | text | custom: no | contract Pattern values |
-| `load_type` | text | custom: no | `external`, `bodyweight` |
-| `is_unilateral` | boolean | custom: no | |
-| `based_on_exercise_id` | text | yes | slug; custom rows only |
+| `exercise_id` | text | no | slug or UUID |
 | `rest_seconds` | integer | yes | ≥ 0 |
 | `switch_rest_seconds` | integer | yes | ≥ 0 |
 | `progression_rule` | jsonb | yes | is a JSON object |
 | R | | | |
 
-The library (about 80 lifts) is **not** stored in the database: WT2's
-`ios/OvraCore/Resources/exercises.json` is its only source. The table holds two kinds of row, and
-one CHECK (`exercises_custom_or_library`) allows nothing else:
-- `is_custom = true`: a user's own exercise, with its full definition and a UUID id.
-- `is_custom = false`: the user's settings for a library exercise (rest, switch rest, progression
-  rule), id = the slug, and the eight definition columns (`name` … `based_on_exercise_id`) all null.
-  A row exists only once the user changes a setting for that lift.
+One row per user and exercise, library or custom alike; the contract gives it no `id`, so the pair
+is the key. A missing row or a null column means "the user's default". The row is a record like
+any other: `deleted_at` resets the exercise to the user's defaults and syncs like an edit, so the
+owner has no delete right.
 
-Because library exercises have no database row, every `exercise_id` elsewhere is `text` with the
-same slug-or-UUID format check and **no foreign key**.
+Every `exercise_id` (here, in `template_exercises` and in `workout_exercises`) is `text` with the
+same slug-or-UUID format check and **no foreign key**, because a library exercise has no database
+row to point at. That a UUID names one of this user's own custom exercises is checked by
+`workout-sync`, not by the database.
 
 **`templates`**. Key: `id`; also unique `(id, user_id)` for child foreign keys.
 | Column | Type | Null | Check |
@@ -195,7 +212,7 @@ one round share a position (contract), and a reorder syncs one row at a time.
 ### Files in scope
 ```
 supabase/migrations/<timestamp>_profiles.sql
-supabase/migrations/<timestamp>_exercises.sql
+supabase/migrations/<timestamp>_exercises.sql       exercises, exercise_settings
 supabase/migrations/<timestamp>_templates.sql       templates, template_exercises
 supabase/migrations/<timestamp>_workouts.sql        workouts, workout_exercises, sets
 backend/tests/sql_schema.py                         test helper: parse the migrations, replay them into a model
@@ -206,11 +223,11 @@ backend/pyproject.toml, backend/uv.lock             one dev dependency (open que
 .github/workflows/backend.yml                       also run when supabase/** or docs/contracts/** change
 docs/TESTING.md, docs/PROGRESS.md, docs/DECISIONS.md, this spec
 ```
-Size: estimated at about 800 changed lines; it came to about 2,000 (about 380 SQL, 590 checker,
-570 tests, 360 this spec, the rest docs and the lock file). Kept as one PR, as the goal asked,
+Size: estimated at about 800 changed lines; it came to about 2,200 (about 400 SQL, 620 checker,
+700 tests, 400 this spec, the rest docs and the lock file). Kept as one PR, as the goal asked,
 because migrations without their guards would be unchecked. The commits are in build order
-(spec, checker tests, checker, migration tests, migrations, docs, review fixes) so it can be read
-or split commit by commit.
+(spec, checker tests, checker, migration tests, migrations, docs, review fixes, then the contract
+0.1.1 and 0.2.0 revisions) so it can be read or split commit by commit.
 
 ## Product rules that apply
 - [x] 1 No model arithmetic — the schema computes nothing: no defaults, generated columns, triggers
@@ -233,19 +250,23 @@ or split commit by commit.
   record table, no delete right, no `updated_at` trigger → AC6, AC10, AC16. Replays and
   later-edit-wins themselves are `workout-sync`. Because `updated_at` comes from the phone, a phone
   clock set far in the future would win every later edit; `workout-sync` decides the guard.
-- R8 new user · a user with no rows at all is valid; a profile row is optional and every setting is
-  nullable; `weight_kg` can't be NaN → AC14, D7
+  `exercise_settings` has no id of its own: two phones that each set a rest time for the same lift
+  offline write the same `(user_id, exercise_id)` row, so they can't make duplicates → AC25.
+- R8 new user · a user with no rows at all is valid; a profile row and settings rows are optional
+  and every setting is nullable; `weight_kg` can't be NaN → AC14, D7
 - R10 units and locales · `display_units` is a stored setting, never taken from the locale → AC15
 - **R12 (new) · one user reading or changing another's data.** A table without RLS, a policy that
   is always true, a policy open to `anon`, a later migration that drops a policy, or a child row
-  attached to someone else's parent → AC4–AC9, AC20; proven on a real database by D2–D6.
+  attached to someone else's parent → AC4–AC9, AC20, AC21, AC23; proven on a real database by D2–D6.
   Add R12 to docs/TESTING.md in this PR.
 - R3, R4, R6, R7, R9, R11 · do not apply: no food, barcodes, HealthKit, HRV, birth dates, targets or
   model output are stored here.
 - Not enforceable in a CHECK (needs the exercise's definition, which for library lifts is not in the
   database): `side` required on unilateral exercises, negative `weight_kg` only on bodyweight
-  exercises, `switch_rest_seconds` only on unilateral ones. `workout-sync` validates these in
+  exercises, `switch_rest_seconds` only on unilateral ones, and an `exercise_id` or
+  `based_on_exercise_id` that names a real exercise. `workout-sync` validates these in
   `backend/app/domain`.
+- A nested muscle array (`{{chest,lats}}`) passes a plain "only known values" check → AC26.
 
 ## Acceptance criteria
 All fast, no database, no network. Fixtures from `fixtures/`: none (the inputs are the migration
@@ -260,6 +281,9 @@ Build order, two red-to-green rounds, both shown:
 1. Dependency and the checker's tests (AC19, AC20) fail, then `sql_schema.py` makes them pass.
 2. The migration and contract tests (AC1–AC18) fail on an empty `supabase/migrations/`, then the
    four migrations and the CI change make them pass.
+3. Contract 0.2.0 revision: the changed tests (AC13–AC16, AC18, AC19, AC22) and the new ones
+   (AC23–AC26) fail against the 0.1.1 migrations and checker, then the exercises migration and
+   the checker change make them pass.
 
 Every migration, now and later (`backend/tests/test_migrations_static.py`):
 - [x] AC1 Given the files in `supabase/migrations/`, when each is parsed with Postgres's own parser, then all parse and there is at least one → `::test_every_migration_parses_as_postgres`
@@ -276,15 +300,15 @@ Every migration, now and later (`backend/tests/test_migrations_static.py`):
 - [x] AC12 The backend CI workflow's path filter includes `supabase/**` and `docs/contracts/**` → `::test_ci_runs_when_migrations_or_the_contract_change`
 
 Training tables against the contract (`backend/tests/test_training_contract.py`):
-- [x] AC13 The tables are exactly the seven above. Field names are read from the contract file (the first column of each field table, and the backticked names on the TemplateExercise, WorkoutExercise and User training settings lines). Every field is a column of its table (the nested lists `exercises` and `sets` are the child tables), and every column is a contract field, an owner or record column, or a parent key; nothing else, so no derived numbers → `::test_columns_match_the_contract_fields`
+- [x] AC13 The tables are exactly the eight above. Field names are read from the contract file (the first column of each field table, ExerciseSettings included, and the backticked names on the TemplateExercise, WorkoutExercise and User training settings lines). Every field is a column of its table (the nested lists `exercises` and `sets` are the child tables), and every column is a contract field, an owner or record column, or a parent key; nothing else, so no derived numbers → `::test_columns_match_the_contract_fields`
 - [x] AC14 Each column's type and nullability equal the tables in this spec → `::test_column_types_and_nullability_match_the_spec`
 - [x] AC15 The values each CHECK allows equal the contract's: Muscle, Equipment and Pattern are read from the contract file; `load_type`, `kind`, `side`, `entered_unit`, `display_units`, `e1rm_formula` and `rir` 0–4 are written in the test (AC19 catches a contract change) → `::test_allowed_values_match_the_contract_lists`
-- [x] AC16 Every table except `profiles` and `template_exercises` has `created_at`, `updated_at` (not null) and `deleted_at` (nullable); `profiles` has the first two → `::test_record_tables_have_timestamps_and_a_tombstone`
+- [x] AC16 Every table except `profiles` and `template_exercises` (so `exercise_settings` too) has `created_at`, `updated_at` (not null) and `deleted_at` (nullable); `profiles` has the first two → `::test_record_tables_have_timestamps_and_a_tombstone`
 - [x] AC17 `sets.weight_kg` is `double precision`, and no column name mentions pounds → `::test_weight_is_stored_only_as_full_precision_kilograms`
-- [x] AC18 The named constraints in the tables above exist (`exercises_custom_or_library`, the range checks, `ended_at ≥ started_at`, `rep_min ≤ rep_max`) → `::test_named_constraints_exist`
+- [x] AC18 The named constraints in the tables above exist (`exercises_is_custom`, the muscle-list checks, the range checks, `ended_at ≥ started_at`, `rep_min ≤ rep_max`); the 0.1.1 checks `exercises_custom_or_library` and `exercises_id_format` are gone → `::test_named_constraints_exist`
 
 The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py`):
-- [x] AC19 Given contract text whose newest version entry is not `0.1.1`, when the contract is loaded, then the loader refuses it, so a contract bump fails the tests that read the contract (AC13, AC15, AC22) until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
+- [x] AC19 Given contract text whose newest version entry is not `0.2.0`, when the contract is loaded, then the loader refuses it, so a contract bump fails the tests that read the contract (AC13, AC15, AC22) until the schema is re-checked → `::test_loader_refuses_an_unknown_contract_version`
 - [x] AC20 Given small bad SQL written inside the test, when the same check functions used above run on it, then each problem is reported, one test per case:
   `::test_checker_flags_a_syntax_error` · `::test_checker_flags_an_unknown_statement_kind` ·
   `::test_checker_flags_a_table_without_rls` · `::test_checker_flags_rls_disabled_by_a_later_file` ·
@@ -294,6 +318,13 @@ The checker catches what it claims to (`backend/tests/test_sql_schema_checker.py
   `::test_checker_accepts_a_correct_owner_only_table` (so it is not simply rejecting everything)
 - [x] AC21 (added after review) Given SQL a later migration might contain, when the checker runs, then it also reports: a child key that leaves out `user_id`, pairs it with the wrong column, names its parent without a schema, or matches no unique key on the parent; `serial` columns under any alias; partial indexes; inherited, partitioned, unlogged or temporary tables; `not valid` constraints. Type modifiers such as `timestamptz(0)` stay in the column type → `::test_checker_flags_a_child_key_that_could_cross_users` · `::test_checker_flags_a_child_key_with_no_matching_unique_key_on_the_parent` · `::test_checker_accepts_a_child_key_that_carries_the_owner` · `::test_checker_flags_a_serial_column_as_filled_in_by_the_database` · `::test_checker_keeps_type_modifiers_in_the_column_type` · `::test_checker_flags_table_and_index_forms_it_does_not_model`
 - [x] AC22 (added after review) Every CHECK reads exactly as reviewed, so loosening one (say `reps >= 0` to `reps >= -5`) fails → `backend/tests/test_training_contract.py::test_checks_are_worded_as_reviewed`
+
+
+Contract 0.2.0 revision (approved 2026-12-21):
+- [ ] AC23 Given a foreign key with an option the checker does not model (`on update` anything but no action, `on delete` anything but cascade or no action, `match full` or `match partial`, `deferrable`, `initially deferred`), when the checker runs, then it reports the key; a key with `on delete cascade` or no option is still accepted → `backend/tests/test_sql_schema_checker.py::test_checker_flags_foreign_key_options_it_does_not_model` · `::test_checker_accepts_the_foreign_key_options_the_migrations_use`
+- [ ] AC24 `exercises` holds custom exercises only: `id` is `uuid` and the primary key; `is_custom` is `not null` and its CHECK reads `is_custom`; every definition column except `based_on_exercise_id` is `not null`; `based_on_exercise_id` allows only a library slug; there is no `rest_seconds`, `switch_rest_seconds` or `progression_rule` column → `backend/tests/test_training_contract.py::test_exercises_holds_only_custom_exercises`
+- [ ] AC25 `exercise_settings` has one row per user and exercise: its primary key is exactly `(user_id, exercise_id)`, it has no `id` column, `exercise_id` is `text` with the same slug-or-UUID check as `template_exercises` and `workout_exercises`, and no foreign key other than the owner's → `backend/tests/test_training_contract.py::test_exercise_settings_is_one_row_per_user_and_exercise`
+- [ ] AC26 Both muscle columns have a CHECK requiring a one-dimensional array (`array_ndims(…) = 1`; an empty `secondary_muscles` is allowed), and `primary_muscles` has at least one value → `backend/tests/test_training_contract.py::test_muscle_arrays_are_one_dimensional`
 
 Gates: `make test-backend` and `make lint-backend` exit 0; `make pr-tier` prints Tier 3.
 
@@ -308,7 +339,7 @@ local Supabase or a dev project exists.
 - D4 `::test_anon_can_do_nothing`
 - D5 `::test_rows_cannot_be_hard_deleted_except_template_exercises`
 - D6 `::test_child_cannot_attach_to_another_users_parent`
-- D7 `::test_checks_reject_bad_values` (rir 5, kind `drop`, NaN weight, a library row with a name, a custom row with no muscles)
+- D7 `::test_checks_reject_bad_values` (rir 5, kind `drop`, NaN weight, an exercise with `is_custom` false, an exercise with no primary muscles, a nested muscle array such as `{{chest,lats}}`)
 - D8 `::test_deleting_the_auth_user_removes_all_their_rows`
 - D9 `::test_weight_round_trips_bit_for_bit`
 
@@ -335,8 +366,8 @@ None: no screens. Verified by commands instead, output pasted in the PR:
 
 ## Open questions
 None open. Answered by Ishar on 2026-12-20, each as recommended (recorded in docs/DECISIONS.md):
-1. Library exercises are not stored in the database; `exercises` holds custom exercises in full
-   and, for library lifts, only the user's settings.
+1. Library exercises are not stored in the database. (Superseded in part by contract 0.2.0: the
+   user's settings for a lift moved from `exercises` to `exercise_settings`; see below.)
 2. `template_exercises` is keyed by `(template_id, position)` and replaced when its template is saved.
 3. `profiles` settings are nullable with no SQL defaults; no `deleted_at`; no onboarding fields yet.
 4. `pglast` is the parser: a test-only dependency (GPL-3.0-or-later), never imported by
@@ -350,3 +381,14 @@ Contract 0.1.1 (PR #9) merged while this was being built. As AC19 intends, the v
 failed on the rebase; `sets.entered_unit` was then added to the still-unmerged workouts migration
 and the checks moved to 0.1.1. The weight itself is still stored only in kilograms (AC17); the
 contract's Step JSON is stored inside `progression_rule` without being read, as 0.1.1 specifies.
+
+Contract 0.2.0 (PR #13) merged after the PR was opened, and the version check failed on the merge
+of `main` in the same way. Ishar approved this revision on 2026-12-21 (recorded in
+docs/DECISIONS.md):
+1. New `exercise_settings` table keyed by `(user_id, exercise_id)`; `exercises` holds custom
+   exercises only, with a `uuid` id, `not null` definition columns and no settings columns;
+   `based_on_exercise_id` is a library slug. The still-unmerged exercises migration was edited in
+   place, so no table is created and then altered.
+2. The two minor findings of the last review are fixed in this PR: muscle arrays must be
+   one-dimensional (AC26) and the checker reports foreign-key options it does not model (AC23).
+3. The database tests D1–D9 stay deferred and must still pass before the schema holds real logs.
