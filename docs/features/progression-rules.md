@@ -4,7 +4,7 @@
 |---|---|
 | Slug | `progression-rules` |
 | Phase | 1 |
-| Tier | 2 (`ios/OvraCore/Sources/OvraCore/Progression/`, its tests and docs; no `Rules/`, no supabase) |
+| Tier | 2 (`ios/OvraCore/Sources/OvraCore/Progression/`, one initializer in `Units/Step.swift`, tests and docs; no `Rules/`, no supabase) |
 | Status | building (open questions answered by Ishar 2026-12-21) |
 | Branch | `feat/progression-rules` (from `origin/main` at 9e81e7c: `units` #11 and `prs-and-e1rm` #17 merged) |
 
@@ -140,7 +140,8 @@ examples use `fixtures/demo_lifter.json` (lb lifter; bench 225 lb, w-0001 first 
 first set 9; dumbbell shoulder press 60 lb × 10 in w-0001); other cases build rules and sets in the test.
 - [x] AC1 Given `ProgressionRule.standard(step:)` with a 2.5 lb per-side step, then it is 5–8 reps,
   failure or 1 RIR, add weight at 9, with that step → `ProgressionRuleTests/standardRuleIsFiveToEightFailureOrOneRIRAddAtNine()`
-- [x] AC2 Given valid rules at the limits (1–1 reps add at 1; 30–30 add at 30; RIR 0 and 4; failure),
+- [x] AC2 Given valid rules at the limits (1–1 reps add at 1; 30–30 add at 30; RIR 0 and 4; failure;
+  5–8 adding at 8 or at 5),
   then each builds → `ProgressionRuleTests/rulesAtTheLimitsAreValid()`
 - [x] AC3 Given rep_min 0, rep_min 9 > rep_max 8, rep_max 31, RIR −1 or 5, add-at 4 below rep_min 5,
   or add-at 31, then building throws the matching `ProgressionRuleError`
@@ -198,8 +199,9 @@ none: no screens. Proof is `make test-core` listing every test above, each seen 
   equipment: answered, the step comes from the equipment.
 - `ClosedRange` in the first draft would crash on rep_min > rep_max; the initializer takes two ints.
 - Invalid `available_dumbbells` sizes were unhandled; now ignored (AC6).
-- Size: one source file, one test file, the spec and a FEATURES.md row; well under one PR. Tier 2.
+- Size: one new source file, one initializer in `Step.swift`, one test file, the spec and a FEATURES.md row; well under one PR. Tier 2.
 - `docs/FEATURES.md` gets a `progression-rules` row (it had only `progression-settings`).
+- Rerun on the final spec 2026-12-21: no open questions; the tier paths, AC2 and size now match what was built.
 
 ## Open questions
 none. Answered by Ishar 2026-12-21: the step comes from the equipment unless the exercise overrides the
