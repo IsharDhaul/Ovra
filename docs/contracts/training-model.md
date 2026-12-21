@@ -32,16 +32,30 @@ Status: **agreed 2026-12-20** (all questions answered by Ishar).
 | `load_type` | `external` · `bodyweight` | `bodyweight` for pull-ups, dips, push-ups and their assisted machines |
 | `is_unilateral` | bool | one arm or leg at a time; each side is logged as its own set |
 | `is_custom` | bool | |
-| `based_on_exercise_id` | slug? | custom only; counts toward the same muscles; history stays separate |
-| `rest_seconds` | int? | null = user's default rest; 0 = no timer (supersets) |
-| `switch_rest_seconds` | int? | unilateral only: short rest after the first side, before the second; null = user's default switch rest (45 s unless changed). The full `rest_seconds` timer starts once both sides are ticked |
-| `progression_rule` | ProgressionRule? | null = user's default rule |
+| `based_on_exercise_id` | slug? | custom only, and always a library slug; counts toward the same muscles; history stays separate |
+
+Exercise holds only what describes the lift. A lifter's own rest times and progression rule for any
+exercise, library or custom, live in **ExerciseSettings** (0.2.0). Library exercises are not user
+records; custom exercises are, so they also carry `user_id`, `created_at`, `updated_at`, `deleted_at`.
 
 **Muscle:** chest, front_delts, side_delts, rear_delts, triceps, biceps, forearms, lats, upper_back,
 traps, lower_back, abs, obliques, quads, hamstrings, glutes, adductors, abductors, calves.
 **Equipment:** barbell, dumbbell, machine, cable, smith_machine, bodyweight, kettlebell, band, other.
 **Pattern:** squat, hinge, lunge, horizontal_push, vertical_push, horizontal_pull, vertical_pull,
 isolation, carry, core.
+
+## ExerciseSettings
+One user's own settings for one exercise. A user record: one row per (`user_id`, `exercise_id`).
+A missing row, or a null field, means the user's default from User training settings.
+
+| Field | Type | Notes |
+|---|---|---|
+| `user_id` | UUID | |
+| `exercise_id` | slug or UUID | a library slug or one of this user's custom exercises |
+| `rest_seconds` | int? | null = user's default rest; 0 = no timer (supersets) |
+| `switch_rest_seconds` | int? | unilateral exercises only: short rest after the first side, before the second; null = user's default switch rest (45 s unless changed). The full rest timer starts once both sides are ticked |
+| `progression_rule` | ProgressionRule? | null = user's default rule |
+| `created_at`, `updated_at`, `deleted_at` | instant, instant, instant? | as every user record; `deleted_at` resets the exercise to the user's defaults |
 
 ## ProgressionRule
 | Field | Type | Default |
@@ -117,7 +131,13 @@ then added weight going up, on one continuous line. With no weigh-in yet, PRs us
    and the full rest after both; a flag shows when one side falls behind.
 3. ✅ **Changing a workout that came from a template:** at the end of the workout, if it differs from
    its template, Ovra asks "Update the template too?" (yes / no). The template never changes silently.
+4. ✅ **Per-user settings on library exercises:** library exercises are shared, so a lifter's own rest
+   times and progression rule live in ExerciseSettings, one row per user and exercise, for library and
+   custom exercises alike. Exercise keeps only descriptive fields (decided 2026-12-20).
+5. ✅ **Timed and distance lifts:** none in Phase 1. Set records reps only, so planks and carries are
+   left out of the library and `carry` is unused for now (decided 2026-12-20).
 
 ## Versions
 - 0.1.0 · 2026-12-20 · first version: bodyweight load with negative assistance, per-side sets with switch rest, template update prompt
 - 0.1.1 · 2026-12-20 · Step JSON shape (flat, with `kind`); ProgressionRule stored as one JSON value; `Set.entered_unit`; display rounding rules
+- 0.2.0 · 2026-12-21 · ExerciseSettings holds per-user rest, switch rest and progression rule for any exercise; Exercise is descriptive only; `based_on_exercise_id` is always a library slug; no timed or distance lifts in Phase 1
