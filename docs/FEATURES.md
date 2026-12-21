@@ -22,14 +22,14 @@
 | micronutrients | Food | Micronutrient view | Vitamins and minerals against daily needs | 2 |
 | photo-logging | Food | Photo logging | Photo becomes a draft of foods and grams to confirm | 3 |
 | voice-logging | Food | Voice logging | Say what you ate; same draft flow as photo | 3 |
-| exercise-library | Training | Exercise library | Exercises with muscles worked and equipment | 1 |
+| exercise-library | Training | Exercise library | About 80 common lifts with muscles and equipment, plus custom exercises users add themselves | 1 |
 | templates | Training | Templates | Reusable routines such as Push, Pull, Legs | 1 |
 | live-workout-logger | Training | Live workout logger | Log sets, reps, weight, RIR, with last time's numbers beside each set | 1 |
-| rest-timer | Training | Rest timer | Counts down between sets, with a notification | 1 |
+| rest-timer | Training | Rest timer | Starts when a set is ticked done, per-exercise times, Lock Screen countdown, one-tap RIR card | 1 |
 | set-tags-supersets | Training | Set tags and supersets | Warm-up, failure, drop sets; grouped exercises | 2 |
 | next-session-targets | Training | Next-session suggestions | Suggests next weight and reps from each exercise's own progression rule; the user can change them | 1 |
 | progression-settings | Training | Progression settings | Setup questionnaire for a default rule, plus per-exercise rules (rep range, effort, when to add weight, step size) | 1 |
-| prs-and-e1rm | Training | PRs and estimated 1RM | Detected automatically after each session | 1 |
+| prs-and-e1rm | Training | PRs and estimated 1RM | Epley by default (Brzycki optional), working sets of 1–10 reps only | 1 |
 | history-and-charts | Training | History and charts | Every session and lift over time | 1 |
 | weekly-volume | Training | Weekly volume per muscle | Hard sets per muscle this week | 2 |
 | program-adjustments | Training | Program adjustments | Approved deloads and lighter days change the plan | 3 |

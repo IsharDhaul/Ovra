@@ -33,7 +33,7 @@ Claude + Ishar (branch `docs/training-model`, tier 2):
 4. **Training data model contract** in `docs/contracts/training-model.md`: the shapes of Exercise,
    Template, Workout and Set (fields, units, IDs, time zone), shared by OvraCore and the backend.
    Lanes B and C build against it, so it must be merged before wave 1 starts.
-5. Answer the open questions below. They become spec decisions.
+5. ~~Answer the open questions~~ done 2026-12-20 (sections above).
 
 ## Wave 1 · Training logic (three lanes, no Xcode)
 Lanes only touch their own folders, so they don't conflict. The one shared file is docs/PROGRESS.md:
@@ -51,8 +51,8 @@ What each delivers:
   rule plus past sets into next session's suggested weight and reps, in the user's unit. Pure functions,
   tested against `fixtures/demo_lifter.json`.
 - **B** · A curated starting list of exercises (name, primary and secondary muscles, equipment,
-  movement pattern) as validated JSON, plus a Template type (ordered exercises with target sets and
-  rep range) and the Push/Pull/Legs starter templates. No screens.
+  movement pattern) as validated JSON, plus a Template type (ordered exercises with target sets, rep range and
+  rest time), a CustomExercise type with optional "based on" link, and the Push/Pull/Legs starter templates. No screens.
 - **C** · Supabase migrations and RLS for profiles, exercises, templates, workouts and sets; a
   workout sync endpoint that upserts by client UUID so replays never duplicate (R5). A dev-only
   auth stub for Ishar; real Sign in with Apple waits for wave 4.
@@ -60,7 +60,7 @@ What each delivers:
 ## Wave 2 · Training screens (Xcode installed)
 First, one setup session: create `ios/Ovra.xcodeproj` (synchronized folders, iOS 18, Swift Testing)
 and approve MobileBuildMCP. Then three lanes:
-- **D · Live workout logger + rest timer**, the biggest one. Last time's numbers beside each set,
+- **D · Live workout logger + rest timer**, the biggest one, with the RIR card and Live Activity. Last time's numbers beside each set,
   next-session targets from lane A.
 - **E · Exercise library, templates, settings/units, and progression settings** (setup questionnaire
   plus per-exercise rules).
@@ -108,9 +108,19 @@ the lifter decides.
   rule and past sets; the logger shows it beside the set and the lifter can take it or type their own.
   Ovra also tracks how each lift is progressing and comments on it. It never changes numbers itself.
 
-## Open questions for Ishar (needed before wave 1 specs)
-1. ~~Progression defaults~~ decided above.
-2. **Estimated 1RM formula:** Epley, Brzycki, or show both? And count only sets of 1–10 reps?
-3. **Exercise library size:** a tight starting list (around 80 common lifts) we write ourselves,
-   or import an open database later? Writing our own avoids licence issues.
-4. **RIR:** required on every working set, or optional?
+## Logging, rest timer and strength numbers (decided 2026-12-20)
+- **RIR is optional but one tap away.** Ticking a set done opens a small card with RIR buttons
+  (0, 1, 2, 3, 4+, skip). Dismissing it is fine; nothing else asks for RIR.
+- **Rest timer starts by itself** when a set is ticked done, using that exercise's rest time, or the
+  default from settings when it has none. Quick presets (30 s, 1, 2, 3, 5 min), ±15 s while running,
+  countdown on the Lock Screen and Dynamic Island (Live Activity), a haptic and notification when rest
+  is over. An exercise set to "no rest" (e.g. the first half of a superset) starts no timer.
+- **Estimated 1RM uses Epley by default** (Brzycki selectable in settings). Only working sets of
+  1–10 reps count for estimated 1RM and PRs; warm-ups never count.
+- **Exercise library:** our own list of about 80 common lifts (name, primary and secondary muscles,
+  equipment, movement pattern), written by us to avoid licence issues. Users can add **custom
+  exercises**, optionally "based on" a library exercise so they count toward the same muscles; their
+  history and PRs stay separate. Every exercise, custom or not, has its own progression rule and rest time.
+
+## Open questions
+None blocking wave 1. Wave 0 still needs branch protection on `main` (Ishar).
