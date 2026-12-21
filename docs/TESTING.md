@@ -38,7 +38,7 @@ Changing an existing fixture value is tier 3 if any test reads it; add a new fix
 ## Known risks and their guards
 
 **R1 · kg/lb conversion and rounding.** Store kilograms (Double, full precision); convert only for display and input. 1 lb = 0.45359237 kg exactly. Round display to the user's plate step (2.5 lb / 1.25 kg), never the stored value. Progression increments are chosen in the user's display unit, so a lb user goes 225 → 230, not 225 → 227.6.
-Guards: *planned* `OvraCoreTests/UnitsTests/lbToKgToLbRoundTripsExactly()`, `displayRoundsToPlateStepWithoutChangingStoredValue()`, `progressionIncrementUsesDisplayUnit()` (settings-and-units, next-session-targets).
+Guards: *planned* `OvraCoreTests/UnitsTests/lbToKgToLbRoundTripsExactly()`, `displayRoundsToPlateStepWithoutChangingStoredValue()`, `progressionIncrementUsesDisplayUnit()`, `dumbbellStepGoesToNextAvailableSize()` (settings-and-units, next-session-targets).
 
 **R2 · Time zones and day boundaries.** Store every event as a UTC instant plus the time zone it was logged in. A food log belongs to the local calendar day it was logged on (00:30 is the new day) unless the user moves it. Sleep counts on the wake-up day. DST days are 23 or 25 hours. Travelling doesn't move past logs.
 Guards: *planned* `OvraCoreTests/DayBoundaryTests/logAfterMidnightBelongsToNewDay()`, `sleepCountsOnWakeDay()`, `sleepDurationAcrossDSTUsesElapsedTime()`, `pastLogsKeepTheirDayAfterTimeZoneChange()` (food-diary, apple-health-sync).

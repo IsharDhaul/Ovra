@@ -44,8 +44,9 @@ Never break these. The reviewer checks every PR against them; changing one or it
    (OvraCore or backend/app/domain), and each number is computed in exactly one place.
 2. Nutrient values come only from the food database (USDA FoodData Central, then Open Food Facts).
    Photo and voice logging produce drafts the user confirms.
-3. Suggest and approve: routine progression is automatic; any change to the user's plan is a
-   proposal the user approves.
+3. Suggest and approve: next-session weights and reps are suggestions, computed from each
+   exercise's own progression rule; the user can always change them. Any change to the user's plan
+   is a proposal the user approves.
 4. HRV as SDNN (Apple) and RMSSD (Whoop, Oura) are stored separately and never compared.
 5. Users under 18 are never offered a deficit deeper than 300 kcal below estimated expenditure.
 6. No secrets or privileged API keys in the app or the repo; AI and wearable calls go through the

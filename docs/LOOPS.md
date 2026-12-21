@@ -73,12 +73,13 @@ with no new open bugs; the review skill passes both stages; docs/PROGRESS.md is 
 open for Ishar. Don't edit existing tests, fixtures, CLAUDE.md or .claude/. Stop after 25 turns.
 ```
 
-**3. next-session-targets** (tier 2)
+**3. next-session-targets** (tier 2; progression suggestions)
 ```text
 /goal Build docs/features/next-session-targets.md on branch feat/next-session-targets. Done when,
 with the output printed: every acceptance test in the spec was shown failing first and passes now,
-including double progression for the demo lifter's bench (3 sets of 8-9 at 225 lb gives the spec's
-next target) and progressionIncrementUsesDisplayUnit; no number shown in the logger is computed
+including the default rule for the demo lifter's bench (first working set of 9 at 225 lb gives the
+spec's suggested next weight), a custom rule (add weight at 6 reps) giving a different suggestion,
+and progressionIncrementUsesDisplayUnit; no number shown in the logger is computed
 outside OvraCore; make test-core and make test-ios exit 0; lint is clean; qa-ios logged a Push
 session in lb and in kg and found no new open bugs; the review skill passes both stages; only files
 in the spec's scope changed; docs/PROGRESS.md is updated and the PR is open. Don't edit existing
