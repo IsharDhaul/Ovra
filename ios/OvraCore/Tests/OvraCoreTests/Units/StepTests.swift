@@ -74,7 +74,8 @@ import Testing
     @Test func invalidStepsAreRejected() throws {
         let invalid: [Step.Kind] = [
             .total(0), .total(-5), .perSide(.nan), .perSide(.infinity),
-            .nextAvailable([]), .nextAvailable([10, 0]), .nextAvailable([-5, 10]), .nextAvailable([10, .nan]),
+            .nextAvailable([]), .nextAvailable([10, 0]), .nextAvailable([-5, 10]),
+            .nextAvailable([10, .nan]),
         ]
         for kind in invalid {
             #expect(throws: StepError.self) { try Step(kind, unit: .lb) }
@@ -106,7 +107,9 @@ import Testing
             #"{"kind":"per_side","value":2.5,"unit":"stone"}"#,
         ]
         for json in invalid {
-            #expect(throws: (any Error).self) { try JSONDecoder().decode(Step.self, from: Data(json.utf8)) }
+            #expect(throws: (any Error).self) {
+                try JSONDecoder().decode(Step.self, from: Data(json.utf8))
+            }
         }
     }
 }

@@ -50,7 +50,8 @@ import Testing
         let press = try #require(sets.first { $0.exercise == "dumbbell_shoulder_press" })
 
         let plates = try Step(.perSide(2.5), unit: .lb)
-        let dumbbells = try Step(.nextAvailable(Array(stride(from: 5.0, through: 100, by: 5))), unit: .lb)
+        let dumbbells = try Step(
+            .nextAvailable(Array(stride(from: 5.0, through: 100, by: 5))), unit: .lb)
 
         let benchShown = plates.nearest(to: try #require(Weight(kilograms: bench.weightKg)))
         let pressShown = dumbbells.nearest(to: try #require(Weight(kilograms: press.weightKg)))
@@ -76,12 +77,14 @@ import Testing
             .deletingLastPathComponent()  // Tests
             .deletingLastPathComponent()  // OvraCore package
             .appendingPathComponent("Sources/OvraCore")
-        let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        let files = try #require(
+            FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
         var withFactor: [String] = []
         var withInverse: [String] = []
         for case let url as URL in files where url.pathExtension == "swift" {
             let text = try String(contentsOf: url, encoding: .utf8)
-            let name = url.deletingLastPathComponent().lastPathComponent + "/" + url.lastPathComponent
+            let name =
+                url.deletingLastPathComponent().lastPathComponent + "/" + url.lastPathComponent
             if text.contains("0.45359237") { withFactor.append(name) }
             if text.contains("2.2046") { withInverse.append(name) }
         }
@@ -102,7 +105,8 @@ import Testing
         let plates = try Step(.perSide(2.5), unit: .lb)
         for entered in [225.0, 222.0] {
             let stored = try #require(Weight(entered, .lb))
-            let shown = LoggedWeight.displayValue(of: stored, enteredIn: .lb, shownIn: .lb, step: plates)
+            let shown = LoggedWeight.displayValue(
+                of: stored, enteredIn: .lb, shownIn: .lb, step: plates)
             #expect(shown == entered)
         }
     }
@@ -110,8 +114,12 @@ import Testing
     @Test func loggedSetRoundsToStepAfterUnitSwitch() throws {
         let plates = try Step(.perSide(2.5), unit: .lb)
         let stored = try #require(Weight(100, .kg))
-        #expect(LoggedWeight.displayValue(of: stored, enteredIn: .kg, shownIn: .lb, step: plates) == 220)
-        #expect(LoggedWeight.displayValue(of: stored, enteredIn: nil, shownIn: .lb, step: plates) == 220)
+        #expect(
+            LoggedWeight.displayValue(of: stored, enteredIn: .kg, shownIn: .lb, step: plates) == 220
+        )
+        #expect(
+            LoggedWeight.displayValue(of: stored, enteredIn: nil, shownIn: .lb, step: plates) == 220
+        )
     }
 }
 
