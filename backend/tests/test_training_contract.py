@@ -1,0 +1,235 @@
+"""The training tables against docs/contracts/training-model.md, with no database.
+
+docs/features/training-schema.md AC13-AC18. Field names and the Muscle, Equipment and Pattern
+lists are read from the contract file; types and nullability are the spec's tables. The contract
+loader refuses any version but the one these tables were built for (AC19).
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+import sql_schema as s
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATIONS = ROOT / "supabase" / "migrations"
+CONTRACT = ROOT / "docs" / "contracts" / "training-model.md"
+
+OWNER = {"user_id": ("uuid", True)}
+STAMPS = {"created_at": ("timestamptz", True), "updated_at": ("timestamptz", True)}
+RECORD = {**STAMPS, "deleted_at": ("timestamptz", False)}
+
+# table -> column -> (type, not null). From the tables in docs/features/training-schema.md.
+EXPECTED = {
+    "public.profiles": {
+        **OWNER,
+        "display_units": ("text", False),
+        "default_rest_seconds": ("integer", False),
+        "default_switch_rest_seconds": ("integer", False),
+        "default_progression_rule": ("jsonb", False),
+        "e1rm_formula": ("text", False),
+        "available_dumbbells": ("jsonb", False),
+        **STAMPS,
+    },
+    "public.exercises": {
+        **OWNER,
+        "id": ("text", True),
+        "is_custom": ("boolean", True),
+        "name": ("text", False),
+        "primary_muscles": ("text[]", False),
+        "secondary_muscles": ("text[]", False),
+        "equipment": ("text", False),
+        "movement_pattern": ("text", False),
+        "load_type": ("text", False),
+        "is_unilateral": ("boolean", False),
+        "based_on_exercise_id": ("text", False),
+        "rest_seconds": ("integer", False),
+        "switch_rest_seconds": ("integer", False),
+        "progression_rule": ("jsonb", False),
+        **RECORD,
+    },
+    "public.templates": {
+        "id": ("uuid", True),
+        **OWNER,
+        "name": ("text", True),
+        "notes": ("text", True),
+        **RECORD,
+    },
+    "public.template_exercises": {
+        "template_id": ("uuid", True),
+        **OWNER,
+        "position": ("integer", True),
+        "exercise_id": ("text", True),
+        "target_sets": ("integer", True),
+        "rep_min": ("integer", False),
+        "rep_max": ("integer", False),
+        "rest_seconds": ("integer", False),
+        "superset_group": ("integer", False),
+    },
+    "public.workouts": {
+        "id": ("uuid", True),
+        **OWNER,
+        "template_id": ("uuid", False),
+        "started_at": ("timestamptz", True),
+        "ended_at": ("timestamptz", False),
+        "time_zone": ("text", True),
+        "notes": ("text", True),
+        **RECORD,
+    },
+    "public.workout_exercises": {
+        "id": ("uuid", True),
+        **OWNER,
+        "workout_id": ("uuid", True),
+        "exercise_id": ("text", True),
+        "position": ("integer", True),
+        "superset_group": ("integer", False),
+        "notes": ("text", True),
+        **RECORD,
+    },
+    "public.sets": {
+        "id": ("uuid", True),
+        **OWNER,
+        "workout_exercise_id": ("uuid", True),
+        "position": ("integer", True),
+        "kind": ("text", True),
+        "weight_kg": ("double precision", False),
+        "reps": ("integer", True),
+        "rir": ("integer", False),
+        "side": ("text", False),
+        "completed_at": ("timestamptz", False),
+        **RECORD,
+    },
+}
+
+# contract entity -> (table, columns that are storage rather than contract fields)
+ENTITIES = {
+    "User training settings": ("public.profiles", {*OWNER, *STAMPS}),
+    "Exercise": ("public.exercises", {*OWNER, *RECORD}),
+    "Template": ("public.templates", {*OWNER, *RECORD}),
+    "TemplateExercise": ("public.template_exercises", {*OWNER, "template_id"}),
+    "Workout": ("public.workouts", {*OWNER, *RECORD}),
+    "WorkoutExercise": ("public.workout_exercises", {*OWNER, *RECORD, "workout_id"}),
+    "Set": ("public.sets", {*OWNER, *RECORD, "workout_exercise_id"}),
+}
+# Contract fields that are lists of child records, stored as the child tables.
+NESTED = {("Template", "exercises"), ("Workout", "exercises"), ("WorkoutExercise", "sets")}
+
+# constraint -> allowed values. The three long lists come from the contract file instead.
+SMALL_LISTS = {
+    ("public.exercises", "exercises_load_type_known"): {"external", "bodyweight"},
+    ("public.sets", "sets_kind_known"): {"warmup", "working"},
+    ("public.sets", "sets_side_known"): {"left", "right"},
+    ("public.profiles", "profiles_display_units_known"): {"kg", "lb"},
+    ("public.profiles", "profiles_e1rm_formula_known"): {"epley", "brzycki"},
+}
+CONTRACT_LISTS = {
+    ("public.exercises", "exercises_primary_muscles_known"): "Muscle",
+    ("public.exercises", "exercises_secondary_muscles_known"): "Muscle",
+    ("public.exercises", "exercises_equipment_known"): "Equipment",
+    ("public.exercises", "exercises_movement_pattern_known"): "Pattern",
+}
+OTHER_CONSTRAINTS = {
+    "public.profiles": {
+        "profiles_default_rest_seconds_range",
+        "profiles_default_switch_rest_seconds_range",
+        "profiles_default_progression_rule_object",
+        "profiles_available_dumbbells_object",
+    },
+    "public.exercises": {
+        "exercises_id_format",
+        "exercises_custom_or_library",
+        "exercises_name_not_empty",
+        "exercises_based_on_exercise_id_format",
+        "exercises_rest_seconds_range",
+        "exercises_switch_rest_seconds_range",
+        "exercises_progression_rule_object",
+    },
+    "public.templates": {"templates_name_not_empty"},
+    "public.template_exercises": {
+        "template_exercises_position_range",
+        "template_exercises_exercise_id_format",
+        "template_exercises_target_sets_range",
+        "template_exercises_rep_range",
+        "template_exercises_rest_seconds_range",
+    },
+    "public.workouts": {"workouts_ended_after_started", "workouts_time_zone_not_empty"},
+    "public.workout_exercises": {
+        "workout_exercises_position_range",
+        "workout_exercises_exercise_id_format",
+    },
+    "public.sets": {
+        "sets_position_range",
+        "sets_weight_kg_finite",
+        "sets_reps_range",
+        "sets_rir_range",
+    },
+}
+
+
+@pytest.fixture(scope="module")
+def schema() -> s.Schema:
+    files = s.load_migrations(MIGRATIONS)
+    assert files, f"no .sql files in {MIGRATIONS}"
+    built = s.build_schema(files)
+    assert built.tables, "the migrations create no tables"
+    return built
+
+
+@pytest.fixture(scope="module")
+def contract() -> s.Contract:
+    return s.load_contract(CONTRACT.read_text())
+
+
+def test_columns_match_the_contract_fields(schema, contract):
+    assert set(schema.tables) == set(EXPECTED)
+    assert len(EXPECTED) == 7
+    for entity, (table, storage) in ENTITIES.items():
+        fields = {f for f in contract.fields[entity] if (entity, f) not in NESTED}
+        columns = set(schema.tables[table].columns)
+        assert fields, f"no fields read from the contract for {entity}"
+        assert fields - columns == set(), f"{table} lacks contract fields of {entity}"
+        assert columns - fields - storage == set(), f"{table} has columns the contract lacks"
+
+
+def test_column_types_and_nullability_match_the_spec(schema):
+    for table, expected in EXPECTED.items():
+        actual = {c.name: (c.type, c.not_null) for c in schema.tables[table].columns.values()}
+        assert actual == expected, table
+
+
+def test_allowed_values_match_the_contract_lists(schema, contract):
+    for (table, constraint), name in CONTRACT_LISTS.items():
+        allowed = s.string_literals(schema.tables[table].checks[constraint])
+        assert allowed == set(contract.lists[name]), constraint
+    for (table, constraint), values in SMALL_LISTS.items():
+        assert s.string_literals(schema.tables[table].checks[constraint]) == values, constraint
+    assert schema.tables["public.sets"].checks["sets_rir_range"] == "rir BETWEEN 0 AND 4"
+
+
+def test_record_tables_have_timestamps_and_a_tombstone(schema):
+    without_tombstone = {"public.profiles": set(STAMPS), "public.template_exercises": set()}
+    for name, table in schema.tables.items():
+        stamps = set(table.columns) & set(RECORD)
+        assert stamps == without_tombstone.get(name, set(RECORD)), name
+        for column in stamps:
+            assert (table.columns[column].type, table.columns[column].not_null) == RECORD[column]
+
+
+def test_weight_is_stored_only_as_full_precision_kilograms(schema):
+    assert schema.tables["public.sets"].columns["weight_kg"].type == "double precision"
+    pounds = re.compile(r"(^|_)(lb|lbs|pound|pounds)(_|$)")
+    named_in_pounds = [
+        f"{table.name}.{column}"
+        for table in schema.tables.values()
+        for column in table.columns
+        if pounds.search(column)
+    ]
+    assert named_in_pounds == []
+
+
+def test_named_constraints_exist(schema):
+    expected = {table: set(names) for table, names in OTHER_CONSTRAINTS.items()}
+    for table, constraint in [*SMALL_LISTS, *CONTRACT_LISTS]:
+        expected[table].add(constraint)
+    for table, names in expected.items():
+        assert set(schema.tables[table].checks) == names, table
