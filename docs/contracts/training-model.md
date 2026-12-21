@@ -28,7 +28,7 @@ Status: **draft**. Items marked ❓ wait for Ishar's answer.
 | `equipment` | Equipment | |
 | `movement_pattern` | Pattern | |
 | `load_type` | `external` · `bodyweight` | `bodyweight` for pull-ups, dips, push-ups and their assisted machines |
-| `is_unilateral` | bool | ❓ Q2 |
+| `is_unilateral` | bool | one arm or leg at a time; each side is logged as its own set |
 | `is_custom` | bool | |
 | `based_on_exercise_id` | slug? | custom only; counts toward the same muscles; history stays separate |
 | `rest_seconds` | int? | null = user's default rest; 0 = no timer (supersets) |
@@ -76,12 +76,12 @@ Steps keep the unit the user chose (2.5 **lb**), so a lb lifter never gets 227.6
 | Field | Type | Notes |
 |---|---|---|
 | `id` | UUID | |
-| `position` | int | order within the exercise |
+| `position` | int | order within the exercise; on unilateral exercises the left and right sets of one round share a position |
 | `kind` | `warmup` · `working` | drop and failure tags come in Phase 2 |
 | `weight_kg` | number? | `external`: the load on the bar or machine. `bodyweight`: added weight only, so 0 = bodyweight, +9.07 = a 20 lb belt, and **negative = assistance** (−18.14 = 40 lb assisted) |
 | `reps` | int | |
 | `rir` | int? | 0–4 (4 means 4+); null = not logged |
-| `side` | `left` · `right` · null | ❓ Q2 |
+| `side` | `left` · `right` · null | required on unilateral exercises, null otherwise |
 | `completed_at` | instant? | set when ticked done; starts the rest timer |
 
 PRs and estimated 1RM use only `working` sets with 1–10 reps (Epley by default).
@@ -96,7 +96,9 @@ then added weight going up, on one continuous line. With no weigh-in yet, PRs us
 ## Open questions
 1. ✅ **Bodyweight exercises:** log added weight only (0 = bodyweight); assistance is negative weight;
    effective load uses the latest weigh-in (decided 2026-12-20).
-2. ❓ **One-arm/one-leg exercises:** log each side as its own set, or one set with reps for both sides?
+2. ✅ **One-arm/one-leg exercises:** each side is its own set (left and right share a position);
+   progression, PRs and 1RM are tracked per side (decided 2026-12-20). The logger row design is
+   being explored separately.
 3. ❓ **Changing a workout that came from a template** (swapping an exercise, adding a set): ask
    "update the template too?" at the end, like Strong, or never touch the template?
 
