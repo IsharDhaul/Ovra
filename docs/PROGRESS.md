@@ -15,7 +15,7 @@ Keep it short: one line per item, link the spec or PR.
 
 ## In progress
 - WT1 · `prs-and-e1rm`: built on `feat/prs-and-e1rm` (e1RM, PR detection), PR open for Ishar (tier 2) ([spec](features/prs-and-e1rm.md))
-- WT2 · exercise-library: 80-exercise library, Exercise types and custom exercises in OvraCore; PR open, waiting for Ishar ([spec](features/exercise-library.md))
+- WT2 · `templates`: Template types, Push/Pull/Legs starters and the "update the template too?" comparison in OvraCore; PR open, waiting for Ishar (tier 2) ([spec](features/templates.md)). exercise-library merged (#10)
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)

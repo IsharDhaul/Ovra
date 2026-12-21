@@ -5,6 +5,8 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-21 | Default (Ishar may overrule): an exercise appears at most once in a template, and doing it twice in a workout adds its rounds together | Allow repeats and match by occurrence | One exercise, one row keeps "Update the template too?" simple; allowing repeats later breaks nothing |
+| 2026-12-21 | Default (Ishar may overrule): "Update the template too?" compares exercises, ticked working sets, superset partners and order, not reps, weight or rest; a workout with nothing ticked never prompts | Compare everything; prompt on an abandoned workout | Reps and weight are progression, not routine changes; an abandoned workout says nothing about the plan |
 | 2026-12-21 | Claude may merge tier 2 and 3 PRs after Ishar records an approval with `scripts/approve_pr.py`, pinned to the PR's head commit | Ishar always merges; Claude merges when told in chat | The hook can't see the chat, so approval must be something only Ishar does; pinning to the head SHA means later pushes need a fresh review |
 | 2026-12-20 | Switching the display unit offers to convert the lifter's steps to the new unit (built in progression-settings) | Steps keep their unit; past sets round to a fixed precision | Rounding with a kg step after switching to lb would still show 220.46 lb |
 | 2026-12-20 | Halfway weights round down to the lighter load (227.5 → 225 lb; assistance −37.5 → −40 lb) | Round half up | Ovra never shows or suggests more than was lifted |
