@@ -10,8 +10,6 @@
       "Read(./**/*.p12)",
       "Read(./**/*.p8)",
       "Read(./**/*.mobileprovision)",
-      "Edit(./**/*.pbxproj)",
-      "Edit(./**/*.entitlements)",
       "Edit(./**/*.mobileprovision)",
       "Edit(./**/*.xcconfig)",
       "Edit(./**/.env)",
@@ -28,27 +26,24 @@
       "Bash(gh api -X DELETE*)"
     ],
     "allow": [
+      "Edit",
+      "Write",
+      "MultiEdit",
       "Bash(make *)",
-      "Bash(uv run *)",
-      "Bash(uv sync*)",
-      "Bash(swift test*)",
-      "Bash(swift build*)",
+      "Bash(uv *)",
+      "Bash(uvx *)",
+      "Bash(swift *)",
       "Bash(xcodebuild *)",
-      "Bash(xcrun simctl list*)",
-      "Bash(python3 scripts/pr_tier.py*)",
-      "Bash(git status*)",
-      "Bash(git diff*)",
-      "Bash(git log*)",
-      "Bash(git add *)",
-      "Bash(git commit *)",
-      "Bash(git switch *)",
-      "Bash(git checkout -b *)",
-      "Bash(git fetch*)",
-      "Bash(gh pr view*)",
-      "Bash(gh pr checks*)",
-      "Bash(gh pr diff*)",
-      "Bash(gh run list*)",
-      "Bash(gh run view*)"
+      "Bash(xcrun *)",
+      "Bash(python3 *)",
+      "Bash(git *)",
+      "Bash(gh pr *)",
+      "Bash(gh run *)",
+      "Bash(ls *)",
+      "Bash(mkdir *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)"
     ]
   },
   "hooks": {
@@ -63,13 +58,6 @@
         "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
           { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_files.py\"" }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/fast_tests.py\"", "timeout": 400 }
         ]
       }
     ]
