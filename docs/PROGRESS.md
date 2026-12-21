@@ -12,7 +12,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- (none)
+- WT3 · `training-schema` (tier 3): spec plan-reviewed 2026-12-20, waiting for Ishar's approval and answers to its open questions (docs/features/training-schema.md). No migrations written yet.
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
