@@ -60,7 +60,8 @@ What each delivers:
 ## Wave 2 · Training screens (Xcode installed)
 First, one setup session: create `ios/Ovra.xcodeproj` (synchronized folders, iOS 18, Swift Testing)
 and approve MobileBuildMCP. Then three lanes:
-- **D · Live workout logger + rest timer**, the biggest one, with the RIR card and Live Activity. Last time's numbers beside each set,
+- **D · Live workout logger + rest timer**, the biggest one, with the RIR card, Live Activity, and split rows for one-arm/one-leg
+  exercises (45 s switch rest, full rest after both sides; see docs/contracts/training-model.md). Last time's numbers beside each set,
   next-session targets from lane A.
 - **E · Exercise library, templates, settings/units, and progression settings** (setup questionnaire
   plus per-exercise rules).
