@@ -23,26 +23,44 @@ Must stop and report: a hook blocks something · a tier-3 path is needed and the
 3 failed fix attempts (write docs/BUGS.md first) · a new dependency is needed · a product decision is
 needed · the turn limit is hit. Stopping early with a clear report is a good outcome, not a failure.
 
+## Why goals pause, and how to write ones that don't
+The evaluator is a small model that reads only the conversation. It can't run commands or see
+earlier sessions. A goal pauses ("goal checks kept finding it unmet") when Claude replies several
+turns in a row without using a tool: usually because Claude thinks it is done or is waiting for
+Ishar, but the evaluator can't see proof of every item. Three rules prevent that:
+1. **Prove everything in the final message.** End with a DONE CHECKLIST that pastes real output
+   for each item. Don't rely on proof from earlier turns or earlier sessions.
+2. **Use proof that can be re-shown any time.** "Tests were red first" is proved by `git log`
+   showing a `test:` commit before the first `feat:` commit, not by a test run from hours ago.
+3. **Never wait inside a goal.** No "stop and ask me", no "wait for the merge". If a decision is
+   needed, pick the safer default, write it under Open questions in the spec and in the PR, and
+   carry on. Things only Ishar can do (approving a tier 3 spec, merging) happen outside goals.
+When a goal pauses anyway: press Ctrl+O to read the evaluator's reason. If the work is really done,
+run `/goal clear`.
+
 ## Templates
 **Feature goal**
 ```text
-/goal Build docs/features/<slug>.md on branch feat/<slug>. Done when, with the output printed:
-every acceptance test named in the spec exists and passes (list each name with its result); the red
-run before any feature code was shown; make test-core and make test-ios exit 0; make lint-ios is clean;
-the qa-ios skill reports no new open bugs; the review skill passes both stages; git diff --stat
-origin/main shows only files in the spec's scope; docs/PROGRESS.md is updated; the ship skill has
-opened the PR. Don't edit or delete any existing test, CLAUDE.md, .claude/ or supabase/. Stop after
-25 turns and report what is left.
+/goal Build docs/features/<slug>.md on branch feat/<slug>. Done when your latest message has a
+DONE CHECKLIST with real output for each line: (1) git log --oneline origin/main..HEAD showing a
+test: commit before the first feat: commit; (2) the summary line of make test-core (and make
+test-ios / make test-backend if those areas changed) with 0 failures; (3) lint exit code 0;
+(4) both review skill verdicts, SPEC PASS and CODE PASS; (5) git diff --stat origin/main, only
+files in the spec's scope; (6) the PR URL from the ship skill. Never stop to ask: if a decision is
+needed, choose the safer default, note it under Open questions in the spec and in the PR, and
+continue. Don't edit existing tests, CLAUDE.md, .claude/ or files owned by other worktrees. Stop
+after 30 turns and report what is left.
 ```
 
 **Bug goal**
 ```text
-/goal Fix BUG-<n> in docs/BUGS.md on branch fix/<slug>. Done when, with the output printed: a
-reproduction test was committed and shown failing before any fix; it passes now; the full suite for
-the touched area (make test-core / test-ios / test-backend) exits 0; git diff origin/main shows no
-existing test edited or deleted; the root cause, fix and regression test are written in the BUGS.md
-entry. Follow the investigate skill; after 3 failed fix attempts, write up what was tried and stop.
-Stop after 15 turns.
+/goal Fix BUG-<n> in docs/BUGS.md on branch fix/<slug>. Done when your latest message has a DONE
+CHECKLIST with real output for each line: (1) git log --oneline origin/main..HEAD showing a test:
+commit reproducing the bug before the fix: commit; (2) the summary line of the touched area's
+suite with 0 failures; (3) git diff --stat origin/main showing no existing test edited or deleted;
+(4) the BUGS.md entry with root cause, fix and regression test; (5) the PR URL. Follow the
+investigate skill; after 3 failed fix attempts, write up what was tried in BUGS.md, print the
+checklist with what is missing, and stop. Stop after 15 turns.
 ```
 
 ## Phase 1 goals
