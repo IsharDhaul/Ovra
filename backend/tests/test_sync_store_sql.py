@@ -196,7 +196,6 @@ def test_reads_come_before_writes_and_are_few():
     [
         (refused(psycopg.errors.InsufficientPrivilege, RLS_CONFLICT), "id_unavailable", False),
         (refused(psycopg.errors.CheckViolation), "invalid", False),
-        (refused(psycopg.errors.NotNullViolation), "invalid", False),
         (refused(psycopg.errors.NumericValueOutOfRange), "invalid", False),
     ],
 )
@@ -227,6 +226,7 @@ def test_a_refused_row_rejects_only_that_record(error, code, retry):
             ),
         ),
         ("INSERT", refused(psycopg.errors.ForeignKeyViolation)),  # no such user in auth.users
+        ("INSERT", refused(psycopg.errors.NotNullViolation)),  # a column this server doesn't know
         ("INSERT", OperationalError("statement", {}, psycopg.OperationalError("lost"))),
         ("INSERT", refused(psycopg.errors.DeadlockDetected)),
         ("SELECT public", refused(psycopg.errors.UndefinedTable)),
