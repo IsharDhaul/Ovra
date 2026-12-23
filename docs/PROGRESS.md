@@ -4,6 +4,8 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
+- 2026-12-23 · `training-schema` (#12): migrations, owner-only RLS, static migration checker · `templates` (#18): Template types, Push/Pull/Legs, template comparison
+- 2026-12-21 · `prs-and-e1rm`: estimated 1RM and PR detection in OvraCore (#17)
 - 2026-12-21 · Merge approvals: `scripts/approve_pr.py` lets Ishar approve tier 2/3 PRs for Claude to merge; hook change in PR description awaits Ishar
 - 2026-12-21 · `units`: kg/lb conversion, rounding to the lifter's step, Step type in OvraCore (#11)
 - 2026-12-20 · Wave 0 done: branch protection, command line tools, OvraCore package (#5), training data model contract (#6)
@@ -14,9 +16,8 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT3 · `training-schema` (tier 3): spec approved 2026-12-20, revised for contract 0.2.0 and approved 2026-12-21; four migrations (eight tables, incl. `exercise_settings`), static checker and 85 new fast tests built, review passed both stages; PR #12 open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync` after merge; database tests D1–D9 once a database exists.
-- WT1 · `prs-and-e1rm`: built on `feat/prs-and-e1rm` (e1RM, PR detection), PR open for Ishar (tier 2) ([spec](features/prs-and-e1rm.md))
-- WT2 · `templates`: Template types, Push/Pull/Legs starters and the "update the template too?" comparison in OvraCore; PR open, waiting for Ishar (tier 2) ([spec](features/templates.md)). exercise-library merged (#10)
+- WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
+- WT3 · `workout-sync`: spec approved; build starts from main now that #12 is merged ([spec](features/workout-sync.md))
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
