@@ -106,3 +106,29 @@ def test_a_missing_library_file_stops_the_server(tmp_path):
     with pytest.raises(LibraryUnavailable):
         load_library(tmp_path / "exercises.json")
     assert len(load_library()) >= 80
+
+
+def test_sets_wait_for_an_exercise_edit_that_must_be_sent_again(store):
+    """Judged against the old definition, the sets would be refused for good and the edit locked."""
+    phone = Phone(store)
+    batch = push_day()
+    [exercise] = batch["exercises"]
+    phone.sync({"exercises": [{**exercise, "is_unilateral": False}]})
+
+    ahead = {**exercise, "updated_at": "2027-06-01T00:00:00Z"}
+    results = {r["id"]: r for r in phone.sync({**batch, "exercises": [ahead]})}
+    link = next(r["id"] for r in batch["workout_exercises"] if r["exercise_id"] == CUSTOM_EXERCISE)
+    assert results[CUSTOM_EXERCISE]["code"] == "clock_ahead"
+    assert (results[link]["code"], results[link]["retry"]) == ("unknown_exercise", True)
+    assert (results[LEFT_SET]["code"], results[LEFT_SET]["retry"]) == ("missing_parent", True)
+    assert results[BENCH_SET]["status"] == "applied"
+
+    results = phone.sync({**batch, "exercises": [{**exercise, "updated_at": LATER}]})
+    assert "rejected" not in {r["status"] for r in results}
+
+
+def test_a_rejected_rename_does_not_hold_back_sets(synced):
+    renamed = custom(name="One-arm press", updated_at="2027-06-01T00:00:00Z")
+    edit = {**find(push_day(), LEFT_SET), "reps": 9, "updated_at": LATER}
+    results = synced.sync({"exercises": [renamed], "sets": [edit]})
+    assert [r["status"] for r in results] == ["rejected", "applied"]

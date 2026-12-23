@@ -1,5 +1,6 @@
 """The sync endpoint against an in-memory store. Risk R5 in docs/TESTING.md."""
 
+import json
 import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -248,6 +249,19 @@ def test_template_must_exist_or_be_null(phone, store):
     unlinked = {**workout, "template_id": None, "updated_at": LATER}
     assert phone.sync_one("workouts", unlinked)["status"] == "applied"
     assert store.get("workout", WORKOUT).template_id is None
+
+
+def test_odd_json_in_one_record_does_not_block_the_rest(phone, store):
+    good = json.dumps(bench_set(id=new_id(1), workout_exercise_id=BENCH))
+    endless = good.replace(new_id(1), new_id(2)).replace('"reps": 8', '"reps": ' + "9" * 5000)
+    repeated = good.replace(new_id(1), new_id(3)).replace('"reps": 8', '"reps": 8, "reps": 9')
+    phone.sync({**push_day(), "sets": []})
+    body = f'{{"sets": [{endless}, {repeated}, {good}]}}'
+    results = phone.client.post(URL, content=body).json()["results"]
+    assert statuses(results) == ["rejected", "rejected", "applied"]
+    assert results[0]["field"] == "reps"
+    twice = phone.client.post(URL, content=f'{{"sets": [{good}], "sets": []}}')
+    assert twice.status_code == 422
 
 
 # ---------------------------------------------------------------- whole requests and safety
