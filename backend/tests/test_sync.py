@@ -165,7 +165,7 @@ def test_new_user_can_sync_nothing_and_then_a_first_batch(phone, store):
     assert set(statuses(phone.sync(push_day()))) == {"applied"}
 
 
-def bad(name, record_id, **changes):
+def bad(name, record_id, /, **changes):
     return name, {**find(push_day(), record_id), "id": new_id(77), **changes}
 
 
