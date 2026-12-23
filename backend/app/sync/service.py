@@ -192,7 +192,7 @@ class _Rows:
         )
         self._rows["exercise"] = session.load("exercise", customs)
         self._in_workouts = session.exercises_in_workouts(ids(ExerciseRecord))
-        self._held: set[UUID] = set()
+        self._held: dict[UUID, datetime] = {}
         self._templates = session.template_ids(ids(WorkoutRecord, "template_id") - {None})
 
     def get(self, kind: Kind, record_id: UUID) -> Record | None:
@@ -200,15 +200,18 @@ class _Rows:
 
     def put(self, kind: Kind, record: Record) -> None:
         self._rows[kind][record.id] = record
-        self._held.discard(record.id)
+        if record.id in self._held and record.updated_at >= self._held[record.id]:
+            del self._held[record.id]
 
     def hold(self, record: Record, stored: Record | None) -> None:
         """An exercise edit that will be sent again and changes what its sets mean. Whatever uses
         the exercise waits for it; checked against the old definition, it could be refused for
-        good, or lock the exercise before the edit arrives."""
+        good, or lock the exercise before the edit arrives. Once it is locked, waiting is no use."""
+        if record.id in self._in_workouts:
+            return
         if isinstance(record, ExerciseRecord) and isinstance(stored, ExerciseRecord):
             if changed_trait(_traits(stored), _traits(record)):
-                self._held.add(record.id)
+                self._held[record.id] = record.updated_at
 
     def problem(self, record: Record, stored: Record | None) -> Problem | None:
         """Why this record can't be stored next to the rows it refers to, if anything."""

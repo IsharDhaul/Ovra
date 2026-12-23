@@ -58,10 +58,11 @@ def _parse_int(digits: str) -> int | float:
     return int(digits) if len(digits) <= 400 else math.nan
 
 
-def _parse_object(pairs: list[tuple[str, Any]]) -> dict[str, Any] | None:
-    """An object that repeats a key is ambiguous, so it is read as no object at all."""
+def _parse_object(pairs: list[tuple[str, Any]]) -> dict[str, Any] | float:
+    """An object that repeats a key is ambiguous, so it becomes a NaN too. Not null, which would
+    clear a field."""
     result = dict(pairs)
-    return result if len(result) == len(pairs) else None
+    return result if len(result) == len(pairs) else math.nan
 
 
 def _read_batch(body: bytes) -> dict[str, list[Any]]:

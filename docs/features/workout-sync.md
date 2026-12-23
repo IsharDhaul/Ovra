@@ -124,7 +124,7 @@ In `backend/app/domain/`, using the exercise's definition from the library file 
 - `weight_kg` is negative only on `bodyweight` exercises (assistance).
 - `time_zone` is a real IANA name.
 
-If an edit to a custom exercise's `load_type` or `is_unilateral` is rejected with `retry`, the workout
+If an edit to a not-yet-logged custom exercise's `load_type` or `is_unilateral` is rejected with `retry`, the workout
 exercises and sets in that batch that use it wait too (`unknown_exercise` or `missing_parent`, both
 with `retry`). Checked against the old definition, they could be refused for good.
 
