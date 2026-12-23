@@ -5,7 +5,7 @@
 | Slug | `workout-sync` (second half of `backend-and-sync` in docs/FEATURES.md; `training-schema` is the first) |
 | Phase | 1 (wave 1, Worktree 3) |
 | Tier | 3: `backend/app/auth/`, `backend/.env.example`, `.github/`. Ishar approves this spec before any code. |
-| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); part (a) built, PR #21; part (b) built, PR open; DB1–DB6 written but **never run** |
+| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); part (a) merged (#21); part (b) built, PR open; DB1–DB6 written but **never run** |
 | Branch | `feat/workout-sync`, then `feat/workout-sync-store` (two PRs, see Open questions); cut from `feat/training-schema` (PR #12); rebased onto `main` once #12 merges |
 
 ## Summary
