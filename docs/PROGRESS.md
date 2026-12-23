@@ -17,8 +17,8 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
+- WT3 · `workout-sync` part (a) (tier 3): sync endpoint, later-edit-wins, checks and dev-only sign-in, tested against an in-memory store; PR open for Ishar. Sync answers 503 until part (b), `workout-sync-store` (Postgres store, DB1–DB6), is built ([spec](features/workout-sync.md))
 - WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
-- WT3 · `workout-sync`: spec approved; build starts from main now that #12 is merged ([spec](features/workout-sync.md))
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
