@@ -1,5 +1,6 @@
 """DB1-DB6 of docs/features/workout-sync.md: the sync store on a real Postgres. Risks R5 and R12.
 
+    supabase init         # once: the repo has no supabase/config.toml yet
     supabase start        # applies supabase/migrations/
     OVRA_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
         uv run pytest -m slow tests/test_sync_db.py
