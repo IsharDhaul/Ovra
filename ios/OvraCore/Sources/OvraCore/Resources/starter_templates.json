@@ -1,0 +1,38 @@
+[
+  {
+    "id": "64131494-71f9-46f7-9d46-6c4c23909508",
+    "name": "Push",
+    "notes": "Chest, shoulders and triceps.",
+    "exercises": [
+      {"exercise_id": "barbell_bench_press", "position": 0, "target_sets": 3, "rep_min": 5, "rep_max": 8, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "dumbbell_incline_bench_press", "position": 1, "target_sets": 3, "rep_min": 8, "rep_max": 12, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "dumbbell_shoulder_press", "position": 2, "target_sets": 3, "rep_min": 8, "rep_max": 12, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "dumbbell_lateral_raise", "position": 3, "target_sets": 3, "rep_min": 12, "rep_max": 15, "rest_seconds": 0, "superset_group": 1},
+      {"exercise_id": "cable_triceps_pushdown", "position": 4, "target_sets": 3, "rep_min": 10, "rep_max": 15, "rest_seconds": null, "superset_group": 1}
+    ]
+  },
+  {
+    "id": "2e86bfbb-d28e-4e34-8c25-f21861c3fc66",
+    "name": "Pull",
+    "notes": "Back and biceps.",
+    "exercises": [
+      {"exercise_id": "pull_up", "position": 0, "target_sets": 3, "rep_min": 5, "rep_max": 10, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "barbell_row", "position": 1, "target_sets": 3, "rep_min": 6, "rep_max": 10, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "cable_seated_row", "position": 2, "target_sets": 3, "rep_min": 8, "rep_max": 12, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "cable_face_pull", "position": 3, "target_sets": 3, "rep_min": 12, "rep_max": 15, "rest_seconds": 0, "superset_group": 1},
+      {"exercise_id": "dumbbell_curl", "position": 4, "target_sets": 3, "rep_min": 8, "rep_max": 12, "rest_seconds": null, "superset_group": 1}
+    ]
+  },
+  {
+    "id": "e9961142-e339-40c8-a92f-de1758f89ee8",
+    "name": "Legs",
+    "notes": "Quads, hamstrings and calves.",
+    "exercises": [
+      {"exercise_id": "barbell_back_squat", "position": 0, "target_sets": 3, "rep_min": 5, "rep_max": 8, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "barbell_romanian_deadlift", "position": 1, "target_sets": 3, "rep_min": 6, "rep_max": 10, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "machine_leg_press", "position": 2, "target_sets": 3, "rep_min": 10, "rep_max": 15, "rest_seconds": null, "superset_group": null},
+      {"exercise_id": "machine_seated_leg_curl", "position": 3, "target_sets": 3, "rep_min": 10, "rep_max": 15, "rest_seconds": 0, "superset_group": 1},
+      {"exercise_id": "machine_standing_calf_raise", "position": 4, "target_sets": 3, "rep_min": 10, "rep_max": 15, "rest_seconds": null, "superset_group": 1}
+    ]
+  }
+]

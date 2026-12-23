@@ -16,7 +16,7 @@ Keep it short: one line per item, link the spec or PR.
 ## In progress
 - WT3 · `training-schema` (tier 3): spec approved 2026-12-20, revised for contract 0.2.0 and approved 2026-12-21; four migrations (eight tables, incl. `exercise_settings`), static checker and 85 new fast tests built, review passed both stages; PR #12 open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync` after merge; database tests D1–D9 once a database exists.
 - WT1 · `prs-and-e1rm`: built on `feat/prs-and-e1rm` (e1RM, PR detection), PR open for Ishar (tier 2) ([spec](features/prs-and-e1rm.md))
-- WT2 · exercise-library: 80-exercise library, Exercise types and custom exercises in OvraCore; PR open, waiting for Ishar ([spec](features/exercise-library.md))
+- WT2 · `templates`: Template types, Push/Pull/Legs starters and the "update the template too?" comparison in OvraCore; PR open, waiting for Ishar (tier 2) ([spec](features/templates.md)). exercise-library merged (#10)
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)

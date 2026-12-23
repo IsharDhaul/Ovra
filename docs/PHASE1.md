@@ -42,7 +42,7 @@ each worktree edits only its own line under "In progress".
 | Worktree | Branches, in order | Folders it owns | Tier | Turn limit |
 |---|---|---|---|---|
 | **WT1 · Training maths** | `feat/units` → `feat/prs-and-e1rm` → `feat/progression-rules` → `feat/next-session-targets` | `ios/OvraCore/Sources/OvraCore/{Units,Progression}/` and their tests | 2 | 25 each |
-| **WT2 · Library and templates (data)** | `feat/exercise-library` → `feat/templates` | `ios/OvraCore/Sources/OvraCore/{Library,Resources}/` (SwiftPM bundles resources only inside the target) | 2 | 25 each |
+| **WT2 · Library and templates (data)** | `feat/exercise-library` → `feat/templates` | `ios/OvraCore/Sources/OvraCore/{Library,Templates,Resources}/` (SwiftPM bundles resources only inside the target) | 2 | 25 each |
 | **WT3 · Backend for training** | `feat/training-schema` → `feat/workout-sync` | `supabase/`, `backend/app/` (training parts), `backend/tests/` | **3** (Ishar approves the spec first) | 25 each |
 
 What each delivers:
