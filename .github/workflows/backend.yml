@@ -1,7 +1,7 @@
 name: backend
 on:
   pull_request:
-    paths: ["backend/**", "scripts/**", "fixtures/**", "supabase/**", "docs/contracts/**", "Makefile", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "scripts/**", "fixtures/**", "supabase/**", "docs/contracts/**", "ios/OvraCore/Sources/OvraCore/Resources/**", "Makefile", ".github/workflows/backend.yml"]
 permissions:
   contents: read
 jobs:
