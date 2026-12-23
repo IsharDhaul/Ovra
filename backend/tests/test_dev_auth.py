@@ -59,7 +59,9 @@ def test_sync_needs_the_dev_token_in_development(header):
 def test_dev_auth_cannot_be_on_in_production(values):
     with pytest.raises(ValidationError) as error:
         create_app(settings=settings(**values))
-    assert TOKEN[:31] not in str(error.value)
+    # Pydantic shortens long values, so look for either end of the token, not all of it.
+    assert TOKEN[:6] not in str(error.value)
+    assert TOKEN[-6:] not in str(error.value)
 
 
 def test_blank_names_copied_from_the_example_count_as_unset(monkeypatch):

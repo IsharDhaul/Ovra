@@ -16,7 +16,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT3 · `training-schema` (tier 3): spec approved 2026-12-20, revised for contract 0.2.0 and approved 2026-12-21; four migrations (eight tables, incl. `exercise_settings`), static checker and 85 new fast tests built, review passed both stages; PR #12 open for Ishar to merge (docs/features/training-schema.md). Next: `workout-sync`, spec approved 2026-12-21, two PRs, not started ([spec](features/workout-sync.md)); database tests D1–D9 once a database exists.
+- WT3 · `workout-sync` part (a) (tier 3): sync endpoint, later-edit-wins, checks and dev-only sign-in, tested against an in-memory store; PR open for Ishar. Sync answers 503 until part (b), `workout-sync-store` (Postgres store, DB1–DB6), is built ([spec](features/workout-sync.md))
 - WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
 
 ## Blocked

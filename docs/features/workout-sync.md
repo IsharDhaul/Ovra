@@ -5,7 +5,7 @@
 | Slug | `workout-sync` (second half of `backend-and-sync` in docs/FEATURES.md; `training-schema` is the first) |
 | Phase | 1 (wave 1, Worktree 3) |
 | Tier | 3: `backend/app/auth/`, `backend/.env.example`, `.github/`. Ishar approves this spec before any code. |
-| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); not started |
+| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); part (a) built, PR open; part (b) not started |
 | Branch | `feat/workout-sync`, then `feat/workout-sync-store` (two PRs, see Open questions); cut from `feat/training-schema` (PR #12); rebased onto `main` once #12 merges |
 
 ## Summary
@@ -209,41 +209,41 @@ endpoint, merge rule and checks against an in-memory store (`sync_fakes.py`). Th
 rows and simulates refusals; it never decides who wins. `training_sync.json` is the batch.
 
 **R5: no duplicates, later edit wins** (first three names are the ones docs/TESTING.md plans)
-- [ ] AC1 Given a stored batch, when the same batch is sent again, then row counts and contents are unchanged and every result is `superseded` → `backend/tests/test_sync.py::test_replaying_same_batch_creates_no_duplicates`
-- [ ] AC2 Given a stored set, when an edit with a later `updated_at` arrives, then the whole record is replaced; when an earlier one arrives, then nothing changes → `test_sync.py::test_later_edit_wins`
-- [ ] AC3 Given a stored tombstone, when an older edit arrives, then the record stays deleted → `test_sync.py::test_delete_beats_older_edit`
-- [ ] AC4 Given an edit and a delete of one record, when they arrive in either order, then the final row is the same, including when `updated_at` is equal → `test_sync_merge.py::test_result_does_not_depend_on_arrival_order`
-- [ ] AC5 Given an id the server never saw, when its tombstone arrives and then an older live copy, then it is stored deleted and stays deleted → `test_sync.py::test_unseen_tombstone_is_stored_and_blocks_older_copy`
-- [ ] AC6 Given a tombstone, when a later edit with `deleted_at` null arrives, then the record is live again → `test_sync.py::test_later_edit_restores_a_deleted_record`
-- [ ] AC7 Given one record twice in a batch with different `updated_at`, in either order, then one row holds the later version and each copy has its own result → `test_sync.py::test_same_record_twice_in_one_batch_keeps_the_later`
-- [ ] AC8 Given half of a batch was stored, when the full batch is sent, then only the missing half is `applied` → `test_sync.py::test_replay_after_partial_sync_fills_the_gap`
-- [ ] AC9 Given a tombstoned workout, then its exercises and sets are unchanged → `test_sync.py::test_deleting_a_workout_leaves_child_rows_untouched`
-- [ ] AC10 Given an edit with a different `created_at`, then the first `created_at` is kept → `test_sync.py::test_created_at_never_changes`
-- [ ] AC11 Given `updated_at` 24 h ahead of the server, then it is accepted; 24 h and 1 s ahead gives `clock_ahead` with `retry` true → `test_sync.py::test_far_future_updated_at_is_rejected`
+- [x] AC1 Given a stored batch, when the same batch is sent again, then row counts and contents are unchanged and every result is `superseded` → `backend/tests/test_sync.py::test_replaying_same_batch_creates_no_duplicates`
+- [x] AC2 Given a stored set, when an edit with a later `updated_at` arrives, then the whole record is replaced; when an earlier one arrives, then nothing changes → `test_sync.py::test_later_edit_wins`
+- [x] AC3 Given a stored tombstone, when an older edit arrives, then the record stays deleted → `test_sync.py::test_delete_beats_older_edit`
+- [x] AC4 Given an edit and a delete of one record, when they arrive in either order, then the final row is the same, including when `updated_at` is equal → `test_sync_merge.py::test_result_does_not_depend_on_arrival_order`
+- [x] AC5 Given an id the server never saw, when its tombstone arrives and then an older live copy, then it is stored deleted and stays deleted → `test_sync.py::test_unseen_tombstone_is_stored_and_blocks_older_copy`
+- [x] AC6 Given a tombstone, when a later edit with `deleted_at` null arrives, then the record is live again → `test_sync.py::test_later_edit_restores_a_deleted_record`
+- [x] AC7 Given one record twice in a batch with different `updated_at`, in either order, then one row holds the later version and each copy has its own result → `test_sync.py::test_same_record_twice_in_one_batch_keeps_the_later`
+- [x] AC8 Given half of a batch was stored, when the full batch is sent, then only the missing half is `applied` → `test_sync.py::test_replay_after_partial_sync_fills_the_gap`
+- [x] AC9 Given a tombstoned workout, then its exercises and sets are unchanged → `test_sync.py::test_deleting_a_workout_leaves_child_rows_untouched`
+- [x] AC10 Given an edit with a different `created_at`, then the first `created_at` is kept → `test_sync.py::test_created_at_never_changes`
+- [x] AC11 Given `updated_at` 24 h ahead of the server, then it is accepted; 24 h and 1 s ahead gives `clock_ahead` with `retry` true → `test_sync.py::test_far_future_updated_at_is_rejected`
 
 **Matches the contract**
-- [ ] AC12 Given 225 lb as 102.05828325 kg, `entered_unit` `lb`, then the stored double and unit are identical to those sent → `test_sync.py::test_weight_and_entered_unit_are_stored_as_sent`
-- [ ] AC13 Given an instant without an offset, or time zone `Mars/Base` or empty, then the record is `invalid` naming the field; a workout crossing the New York clock change keeps its instants and zone → `test_sync_schemas.py::test_instants_need_an_offset_and_zones_must_exist`
-- [ ] AC14 Given a user with no rows, then an empty batch returns `200` with no results, and a first batch is all `applied` → `test_sync.py::test_new_user_can_sync_nothing_and_then_a_first_batch`
-- [ ] AC15 Given a record with `user_id`, any other unknown field, or a missing field, then it is `invalid` → `test_sync_schemas.py::test_fields_must_match_exactly`
-- [ ] AC16 Given the migrations (read with the existing `sql_schema.py`), then each request shape has exactly its table's columns except `user_id`, with the same nullability → `test_sync_schemas.py::test_record_fields_match_the_migrations`
-- [ ] AC17 Given a batch with one bad record of each kind (rir 5, `reps` −1, `reps` "8", NaN weight, kind `drop`, uppercase id, unknown muscle, empty name, end before start, integer over 32 bits, text containing a null character), then each is `invalid` and every good record is `applied` → `test_sync.py::test_one_bad_record_does_not_block_the_rest`
-- [ ] AC18 Given a set whose parent is neither stored nor in the batch, or whose parent was rejected, then it is `missing_parent`; given parent and child in one batch, both are `applied` → `test_sync.py::test_children_need_a_stored_parent`
+- [x] AC12 Given 225 lb as 102.05828325 kg, `entered_unit` `lb`, then the stored double and unit are identical to those sent → `test_sync.py::test_weight_and_entered_unit_are_stored_as_sent`
+- [x] AC13 Given an instant without an offset, or time zone `Mars/Base` or empty, then the record is `invalid` naming the field; a workout crossing the New York clock change keeps its instants and zone → `test_sync_schemas.py::test_instants_need_an_offset_and_zones_must_exist`
+- [x] AC14 Given a user with no rows, then an empty batch returns `200` with no results, and a first batch is all `applied` → `test_sync.py::test_new_user_can_sync_nothing_and_then_a_first_batch`
+- [x] AC15 Given a record with `user_id`, any other unknown field, or a missing field, then it is `invalid` → `test_sync_schemas.py::test_fields_must_match_exactly`
+- [x] AC16 Given the migrations (read with the existing `sql_schema.py`), then each request shape has exactly its table's columns except `user_id`, with the same nullability → `test_sync_schemas.py::test_record_fields_match_the_migrations`
+- [x] AC17 Given a batch with one bad record of each kind (rir 5, `reps` −1, `reps` "8", NaN weight, kind `drop`, uppercase id, unknown muscle, empty name, end before start, integer over 32 bits, text containing a null character), then each is `invalid` and every good record is `applied` → `test_sync.py::test_one_bad_record_does_not_block_the_rest`
+- [x] AC18 Given a set whose parent is neither stored nor in the batch, or whose parent was rejected, then it is `missing_parent`; given parent and child in one batch, both are `applied` → `test_sync.py::test_children_need_a_stored_parent`
 
 **Checks the tables can't do**
-- [ ] AC19 Given a library slug, an own custom exercise and an own deleted one, then each is accepted; an unknown slug or UUID, or a `based_on_exercise_id` that is not a library slug, gives `unknown_exercise` → `test_training_checks.py::test_exercise_must_be_in_the_library_or_the_users_own`
-- [ ] AC20 Given a `template_id` that is not stored for this user, then the workout is `unknown_template`; null is accepted → `test_sync.py::test_template_must_exist_or_be_null`
-- [ ] AC21 Given a unilateral exercise without `side`, a bilateral one with it, or negative weight on an `external` exercise, then the set is `invalid`; −18.14 on a pull-up is accepted; a tombstone of a bad set is accepted → `test_training_checks.py::test_side_and_assistance_fit_the_exercise`
-- [ ] AC22 Given a custom exercise used in a stored workout, when `load_type` or `is_unilateral` changes, then it is `locked_field`; a new name is `applied`; both may change while it is unused → `test_training_checks.py::test_logged_custom_exercise_keeps_its_meaning`
+- [x] AC19 Given a library slug, an own custom exercise and an own deleted one, then each is accepted; an unknown slug or UUID, or a `based_on_exercise_id` that is not a library slug, gives `unknown_exercise` → `test_training_checks.py::test_exercise_must_be_in_the_library_or_the_users_own`
+- [x] AC20 Given a `template_id` that is not stored for this user, then the workout is `unknown_template`; null is accepted → `test_sync.py::test_template_must_exist_or_be_null`
+- [x] AC21 Given a unilateral exercise without `side`, a bilateral one with it, or negative weight on an `external` exercise, then the set is `invalid`; −18.14 on a pull-up is accepted; a tombstone of a bad set is accepted → `test_training_checks.py::test_side_and_assistance_fit_the_exercise`
+- [x] AC22 Given a custom exercise used in a stored workout, when `load_type` or `is_unilateral` changes, then it is `locked_field`; a new name is `applied`; both may change while it is unused → `test_training_checks.py::test_logged_custom_exercise_keeps_its_meaning`
 
 **Who is calling, and safety**
-- [ ] AC23 Given no token, a wrong token, or `OVRA_ENV` unset, then `401` and the store is never called → `test_dev_auth.py::test_sync_needs_the_dev_token_in_development`
-- [ ] AC24 Given a dev variable outside development, only one of the two in development, or a token under 32 characters, then the server refuses to start and the message does not contain the token → `test_dev_auth.py::test_dev_auth_cannot_be_on_in_production`
+- [x] AC23 Given no token, a wrong token, or `OVRA_ENV` unset, then `401` and the store is never called → `test_dev_auth.py::test_sync_needs_the_dev_token_in_development`
+- [x] AC24 Given a dev variable outside development, only one of the two in development, or a token under 32 characters, then the server refuses to start and the message does not contain the token → `test_dev_auth.py::test_dev_auth_cannot_be_on_in_production`
 - [ ] AC25 Given a recording database connection, then the first statements are the role, the user's claim and the lock, all transaction-local, before any table is touched → `test_sync_store_sql.py::test_every_transaction_becomes_the_user_first`
-- [ ] AC26 Given 501 records or a body over 1 MiB, then `413`; given invalid JSON or an unknown list, then `422`; nothing is stored → `test_sync.py::test_bad_requests_store_nothing`
-- [ ] AC27 Given the store loses its connection midway, then `503`, nothing is stored, and the same batch succeeds afterwards → `test_sync.py::test_database_failure_stores_nothing_and_can_be_retried`
-- [ ] AC28 Given a rejected record with a recognisable note and weight, then neither appears in the answer or the logs → `test_sync.py::test_logged_values_never_appear_in_errors_or_logs`
-- [ ] AC29 Given the store refuses one id as not this user's, then that record is `id_unavailable`, its children are `missing_parent`, and the rest are `applied` → `test_sync.py::test_refused_id_rejects_only_that_record_and_its_children`
+- [x] AC26 Given 501 records or a body over 1 MiB, then `413`; given invalid JSON or an unknown list, then `422`; nothing is stored → `test_sync.py::test_bad_requests_store_nothing`
+- [x] AC27 Given the store loses its connection midway, then `503`, nothing is stored, and the same batch succeeds afterwards → `test_sync.py::test_database_failure_stores_nothing_and_can_be_retried`
+- [x] AC28 Given a rejected record with a recognisable note and weight, then neither appears in the answer or the logs → `test_sync.py::test_logged_values_never_appear_in_errors_or_logs`
+- [x] AC29 Given the store refuses one id as not this user's, then that record is `id_unavailable`, its children are `missing_parent`, and the rest are `applied` → `test_sync.py::test_refused_id_rejects_only_that_record_and_its_children`
 
 **Real database** (`-m slow`, `backend/tests/test_sync_db.py`; written with the Postgres store, run once
 a database exists). They read `OVRA_TEST_DATABASE_URL`, refuse any host but localhost, and **fail**
@@ -274,7 +274,17 @@ None: no screens. Verified by commands, with output pasted in the PR:
 4. The PR states plainly that DB1–DB6 have **not** run, unless a database exists by then.
 
 ## Open questions
-None open. Answered by Ishar on 2026-12-21, each as recommended (recorded in docs/DECISIONS.md):
+None block this PR. Defaults chosen while building part (a), which Ishar may overrule:
+- A rejection for a field name the contract doesn't have (such as `user_id`) has no `field`. The
+  name is the sender's own text, and answers and logs never repeat that.
+- A blank setting counts as unset, for every backend setting. Otherwise a freshly copied example env
+  file, with its empty `OVRA_DEV_USER_ID=`, would stop the server from starting.
+- `OVRA_ENV` accepts only `development` and `production`; anything else stops the server.
+- "Used in a stored workout" counts deleted workouts and deleted workout exercises too, because a
+  later edit can restore them.
+- Zone names are case-sensitive and must be exact IANA names, so every server agrees.
+
+Answered by Ishar on 2026-12-21, each as recommended (recorded in docs/DECISIONS.md):
 1. "Exercises" covers both the exercises inside a workout and the lifter's custom exercises.
 2. A workout whose template the server doesn't have is rejected with `retry` and stays on the phone.
    Template sync ships before the logger.
