@@ -22,7 +22,7 @@ from app.sync.schemas import (
     WorkoutRecord,
     parse_id,
 )
-from app.sync.store import IdUnavailable, SyncSession, SyncStore
+from app.sync.store import IdUnavailable, RecordRefused, SyncSession, SyncStore
 
 # Code -> whether sending the same record again later can succeed.
 RETRY = {
@@ -145,6 +145,8 @@ def _apply(item: _Item, rows: "_Rows", session: SyncSession, now: datetime) -> R
         session.upsert(item.kind, record)
     except IdUnavailable:
         return result("rejected", Problem("id_unavailable", "id"))
+    except RecordRefused:
+        return result("rejected", Problem("invalid"))
     rows.put(item.kind, record)
     return result("applied")
 
