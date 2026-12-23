@@ -1,5 +1,5 @@
 ---
-name: review
+name: ovra-review
 description: Two-stage review of the current branch by a fresh, read-only reviewer subagent - first does it match the spec, then is the code sound. Use before shipping any change, and whenever asked to review.
 ---
 

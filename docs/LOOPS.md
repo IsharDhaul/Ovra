@@ -18,7 +18,7 @@ auto mode so turns aren't stopped by permission prompts. `/goal` with no argumen
 
 ## What a goal may do on its own (auto mode)
 May: edit code and tests on its branch, run any `make` target, use MobileBuildMCP, commit, push its
-branch, open a PR, merge a **tier 1** PR once CI and the review skill pass.
+branch, open a PR, merge a **tier 1** PR once CI and the ovra-review skill pass.
 Must stop and report: a hook blocks something · a tier-3 path is needed and the spec isn't approved ·
 3 failed fix attempts (write docs/BUGS.md first) · a new dependency is needed · a product decision is
 needed · the turn limit is hit. Stopping early with a clear report is a good outcome, not a failure.
@@ -35,6 +35,11 @@ Ishar, but the evaluator can't see proof of every item. Three rules prevent that
 3. **Never wait inside a goal.** No "stop and ask me", no "wait for the merge". If a decision is
    needed, pick the safer default, write it under Open questions in the spec and in the PR, and
    carry on. Things only Ishar can do (approving a tier 3 spec, merging) happen outside goals.
+4. **Name only skills Claude can run.** Project skills share one namespace with global skills and
+   Claude Code's built-in commands, and the global or built-in one wins. The project's `ship` and
+   `review` were hidden by Claude Code's built-in `/ship` (which Claude may not run itself) and by
+   gstack's `review`, so goals asking for them could never finish. They are now `ovra-ship` and
+   `ovra-review`; give any new project skill an `ovra-` name.
 When a goal pauses anyway: press Ctrl+O to read the evaluator's reason. If the work is really done,
 run `/goal clear`.
 
@@ -45,8 +50,8 @@ run `/goal clear`.
 DONE CHECKLIST with real output for each line: (1) git log --oneline origin/main..HEAD showing a
 test: commit before the first feat: commit; (2) the summary line of make test-core (and make
 test-ios / make test-backend if those areas changed) with 0 failures; (3) lint exit code 0;
-(4) both review skill verdicts, SPEC PASS and CODE PASS; (5) git diff --stat origin/main, only
-files in the spec's scope; (6) the PR URL from the ship skill. Never stop to ask: if a decision is
+(4) both ovra-review skill verdicts, SPEC PASS and CODE PASS; (5) git diff --stat origin/main, only
+files in the spec's scope; (6) the PR URL from the ovra-ship skill. Never stop to ask: if a decision is
 needed, choose the safer default, note it under Open questions in the spec and in the PR, and
 continue. Don't edit existing tests, CLAUDE.md, .claude/ or files owned by other worktrees. Stop
 after 30 turns and report what is left.
@@ -74,7 +79,7 @@ the output printed: OvraCoreTests UnitsTests and LocaleTests (lbToKgToLbRoundTri
 displayRoundsToPlateStepWithoutChangingStoredValue, commaDecimalParsesInGerman and every other
 acceptance test in the spec) were shown failing first and pass now; make test-core and make test-ios
 exit 0; make lint-ios is clean; qa-ios walked the Settings screen in kg and lb, Dynamic Type XXL and
-dark mode with no new open bugs; the review skill passes both stages; only files in the spec's scope
+dark mode with no new open bugs; the ovra-review skill passes both stages; only files in the spec's scope
 changed; docs/PROGRESS.md is updated and the PR is open. Don't edit existing tests, CLAUDE.md, .claude/
 or supabase/. Stop after 25 turns and report what is left.
 ```
@@ -87,7 +92,7 @@ deficitClampedTo300ForUnder18 and turns18OnBirthdayNotBefore run against fixture
 was shown failing first and passes now; targets for fixtures/demo_lifter.json match the spec's
 worked example exactly; make test-core, make test-ios and make test-backend exit 0; lint is clean;
 qa-ios walked onboarding to the targets screen for the demo lifter, the demo minor and a new user
-with no new open bugs; the review skill passes both stages; docs/PROGRESS.md is updated and the PR is
+with no new open bugs; the ovra-review skill passes both stages; docs/PROGRESS.md is updated and the PR is
 open for Ishar. Don't edit existing tests, fixtures, CLAUDE.md or .claude/. Stop after 25 turns.
 ```
 
@@ -99,7 +104,7 @@ including the default rule for the demo lifter's bench (first working set of 9 a
 spec's suggested next weight), a custom rule (add weight at 6 reps) giving a different suggestion,
 and progressionIncrementUsesDisplayUnit; no number shown in the logger is computed
 outside OvraCore; make test-core and make test-ios exit 0; lint is clean; qa-ios logged a Push
-session in lb and in kg and found no new open bugs; the review skill passes both stages; only files
+session in lb and in kg and found no new open bugs; the ovra-review skill passes both stages; only files
 in the spec's scope changed; docs/PROGRESS.md is updated and the PR is open. Don't edit existing
 tests, CLAUDE.md or .claude/. Stop after 25 turns and report what is left.
 ```
@@ -118,7 +123,7 @@ test and date. Follow the investigate skill; after 3 failed attempts write up an
 ## /loop: watching, not building
 Use `/loop <interval> <prompt>` when the next step depends on something outside the session.
 - Watch a PR's CI: `/loop 5m check gh pr checks <n>. If a check failed, read the log with gh run view
-  --log-failed and fix it with the investigate skill. When all checks pass, run the ship skill's
+  --log-failed and fix it with the investigate skill. When all checks pass, run the ovra-ship skill's
   merge step (tier 1) or tell Ishar it is ready (tier 2/3). Stop when merged or handed over.`
 - Watch review comments on a tier 2/3 PR: `/loop 15m read new comments on PR <n> with gh pr view
   --comments, address each in a new commit, reply on the PR, stop when Ishar approves.`

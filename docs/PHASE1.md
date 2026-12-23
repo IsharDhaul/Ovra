@@ -88,7 +88,7 @@ Sign in with Apple, delete account and export data, barcode scan, then a TestFli
 2. **Worktree.** `git worktree add ../ovra-wt<N> -b feat/<slug> origin/main`, then `claude` in that
    folder. One terminal tab per worktree, named WT1, WT2, WT3. Worktree numbers are reused each wave.
 3. **Goal.** Paste the feature goal from docs/LOOPS.md with the slug filled in, in auto mode.
-   It writes failing tests first, builds to green, runs review, then ship opens the PR.
+   It writes failing tests first, builds to green, runs ovra-review, then ovra-ship opens the PR.
 4. **Overnight.** Plug the Mac in and run `caffeinate -dis` in a spare tab, or the Mac sleeps and the
    loops stop. Turn limits (25 per feature, 15 per bug) stop a stuck loop; it writes up where it got to.
 5. **Morning.** Check docs/PROGRESS.md and the open PRs. Tier 1 PRs are already merged; tier 2 and 3

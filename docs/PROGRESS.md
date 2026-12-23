@@ -4,6 +4,7 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
+- 2026-12-23 · Project skills renamed `ovra-ship` and `ovra-review`: built-in `/ship` and gstack's `review` were hiding them and stalling goals
 - 2026-12-23 · `training-schema` (#12): migrations, owner-only RLS, static migration checker · `templates` (#18): Template types, Push/Pull/Legs, template comparison
 - 2026-12-21 · `prs-and-e1rm`: estimated 1RM and PR detection in OvraCore (#17)
 - 2026-12-21 · Merge approvals: `scripts/approve_pr.py` lets Ishar approve tier 2/3 PRs for Claude to merge; hook change in PR description awaits Ishar
