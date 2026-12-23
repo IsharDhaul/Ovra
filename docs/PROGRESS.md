@@ -16,7 +16,7 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT3 · `workout-sync` part (a) (tier 3): sync endpoint, later-edit-wins, checks and dev-only sign-in, tested against an in-memory store; PR open for Ishar. Sync answers 503 until part (b), `workout-sync-store` (Postgres store, DB1–DB6), is built ([spec](features/workout-sync.md))
+- WT3 · `workout-sync` (tier 3): part (a), endpoint and merge rule, is PR #21; part (b), `workout-sync-store` (Postgres store, per-user transaction), PR open on top of it. DB1–DB6 are written but have never run: they need a local Supabase, and must pass before real logs ([spec](features/workout-sync.md))
 - WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
 
 ## Blocked
