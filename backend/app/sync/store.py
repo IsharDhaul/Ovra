@@ -230,7 +230,8 @@ def _is_someone_elses_row(error: DBAPIError) -> bool:
 
 
 def _is_bad_value(error: DBAPIError) -> bool:
-    """Data exceptions, not-null and check violations: about this row's values, so no retry helps.
-    A foreign key is not one: the service has checked the parents, which leaves a missing user."""
+    """Data exceptions and check violations: about this row's values, so no retry helps.
+    Not a foreign key: the service has checked the parents, which leaves a missing user. Not a
+    not-null violation: records always fill their columns, so the tables have changed."""
     code = _sqlstate(error) or ""
-    return code.startswith("22") or code in ("23502", "23514")
+    return code.startswith("22") or code == "23514"
