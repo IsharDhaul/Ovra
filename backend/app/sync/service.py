@@ -131,8 +131,12 @@ def _apply(item: _Item, rows: "_Rows", session: SyncSession, now: datetime) -> R
     if not incoming_wins(_version(stored) if stored else None, _version(record)):
         return result("superseded")
     if is_too_far_ahead(record.updated_at, now):
-        return result("rejected", Problem("clock_ahead", "updated_at"))
-    if problem := rows.problem(record, stored):
+        problem = Problem("clock_ahead", "updated_at")
+    else:
+        problem = rows.problem(record, stored)
+    if problem:
+        if RETRY[problem.code]:
+            rows.hold(record, stored)
         return result("rejected", problem)
 
     if stored:
@@ -188,6 +192,7 @@ class _Rows:
         )
         self._rows["exercise"] = session.load("exercise", customs)
         self._in_workouts = session.exercises_in_workouts(ids(ExerciseRecord))
+        self._held: set[UUID] = set()
         self._templates = session.template_ids(ids(WorkoutRecord, "template_id") - {None})
 
     def get(self, kind: Kind, record_id: UUID) -> Record | None:
@@ -195,6 +200,15 @@ class _Rows:
 
     def put(self, kind: Kind, record: Record) -> None:
         self._rows[kind][record.id] = record
+        self._held.discard(record.id)
+
+    def hold(self, record: Record, stored: Record | None) -> None:
+        """An exercise edit that will be sent again and changes what its sets mean. Whatever uses
+        the exercise waits for it; checked against the old definition, it could be refused for
+        good, or lock the exercise before the edit arrives."""
+        if isinstance(record, ExerciseRecord) and isinstance(stored, ExerciseRecord):
+            if changed_trait(_traits(stored), _traits(record)):
+                self._held.add(record.id)
 
     def problem(self, record: Record, stored: Record | None) -> Problem | None:
         """Why this record can't be stored next to the rows it refers to, if anything."""
@@ -238,6 +252,8 @@ class _Rows:
         if exercise_id in self._library:
             return self._library[exercise_id]
         if "-" not in exercise_id:
+            return None
+        if UUID(exercise_id) in self._held:
             return None
         custom = self.get("exercise", UUID(exercise_id))
         return _traits(custom) if isinstance(custom, ExerciseRecord) else None

@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -51,11 +52,23 @@ async def _read_body(request: Request) -> bytes:
     return bytes(body)
 
 
+def _parse_int(digits: str) -> int | float:
+    """Python refuses to read integers thousands of digits long. No field takes a NaN, so one of
+    those spoils its own record and not the batch."""
+    return int(digits) if len(digits) <= 400 else math.nan
+
+
+def _parse_object(pairs: list[tuple[str, Any]]) -> dict[str, Any] | None:
+    """An object that repeats a key is ambiguous, so it is read as no object at all."""
+    result = dict(pairs)
+    return result if len(result) == len(pairs) else None
+
+
 def _read_batch(body: bytes) -> dict[str, list[Any]]:
     """The body is read by hand so that one bad record is not a bad request, and so that an error
     never repeats what was sent."""
     try:
-        batch = json.loads(body)
+        batch = json.loads(body, parse_int=_parse_int, object_pairs_hook=_parse_object)
     except (ValueError, RecursionError) as error:
         raise HTTPException(422, "Body is not JSON") from error
     names = set(LIST_NAMES.values())

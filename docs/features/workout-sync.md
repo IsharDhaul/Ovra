@@ -124,6 +124,10 @@ In `backend/app/domain/`, using the exercise's definition from the library file 
 - `weight_kg` is negative only on `bodyweight` exercises (assistance).
 - `time_zone` is a real IANA name.
 
+If an edit to a custom exercise's `load_type` or `is_unilateral` is rejected with `retry`, the workout
+exercises and sets in that batch that use it wait too (`unknown_exercise` or `missing_parent`, both
+with `retry`). Checked against the old definition, they could be refused for good.
+
 A tombstone skips the `side` and `weight_kg` checks, so a bad row can always be deleted. Name length
 and duplicate names stay OvraCore's rules; the server applies only the tables' checks to a name, except
 that a name of only tabs or line breaks also counts as empty, as it does in OvraCore.
@@ -156,7 +160,7 @@ and wave 4 replaces only its inside.
 
 ### Files in scope
 ```
-backend/app/main.py, config.py, db.py           router; new settings; the per-user transaction
+backend/app/main.py, config.py, db.py           (and an `__init__.py` per new package) router; new settings; the per-user transaction
 backend/app/auth/current_user.py                the dev-only stub
 backend/app/domain/sync_merge.py                which version wins
 backend/app/domain/training_checks.py           the four checks and the locked fields
@@ -283,6 +287,8 @@ None block this PR. Defaults chosen while building part (a), which Ishar may ove
 - `OVRA_ENV` accepts only `development` and `production`; anything else stops the server.
 - "Used in a stored workout" counts deleted workouts and deleted workout exercises too, because a
   later edit can restore them.
+- A record that repeats a JSON key is `invalid`; a request that repeats a list is `422`.
+- JSON nested thousands of levels deep is refused as a whole (`422`). The app can't produce it.
 - Zone names are case-sensitive and must be exact IANA names, so every server agrees.
 
 Answered by Ishar on 2026-12-21, each as recommended (recorded in docs/DECISIONS.md):
