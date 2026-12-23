@@ -69,9 +69,10 @@ def test_later_edit_wins(synced, store):
     assert store.get("set", BENCH_SET).reps == 9
     assert store.get("set", BENCH_SET).rir is None
 
+    before = store.get("set", BENCH_SET)
     earlier = bench_set(reps=3, updated_at=EARLIER)
     assert synced.sync_one("sets", earlier)["status"] == "superseded"
-    assert store.get("set", BENCH_SET).reps == 9
+    assert store.get("set", BENCH_SET) == before
 
 
 def test_delete_beats_older_edit(synced, store):
@@ -190,6 +191,11 @@ def bad(name, record_id, /, **changes):
         (*bad("workout_exercises", BENCH, notes="a\ud800b"), "notes"),
         (*bad("workouts", WORKOUT, ended_at="2026-12-21T22:29:59Z"), "ended_at"),
         (*bad("exercises", CUSTOM_EXERCISE, name="  "), "name"),
+        (*bad("exercises", CUSTOM_EXERCISE, name="\t\n"), "name"),
+        (
+            *bad("exercises", CUSTOM_EXERCISE, based_on_exercise_id=new_id(1)),
+            "based_on_exercise_id",
+        ),
         (*bad("exercises", CUSTOM_EXERCISE, primary_muscles=["wings"]), "primary_muscles"),
         (*bad("exercises", CUSTOM_EXERCISE, primary_muscles=[]), "primary_muscles"),
         (*bad("exercises", CUSTOM_EXERCISE, primary_muscles=[["chest"]]), "primary_muscles"),
@@ -211,6 +217,8 @@ def test_one_bad_record_does_not_block_the_rest(phone, store, name, record, fiel
 
 def test_children_need_a_stored_parent(phone, store):
     batch = push_day()
+    alone = phone.sync({"sets": batch["sets"]})
+    assert {(r["code"], r["field"]) for r in alone} == {("missing_parent", "workout_exercise_id")}
     orphans = phone.sync({"workout_exercises": batch["workout_exercises"], "sets": batch["sets"]})
     assert {(r["code"], r["retry"]) for r in orphans} == {("missing_parent", True)}
     assert store.count() == 0
@@ -237,6 +245,9 @@ def test_template_must_exist_or_be_null(phone, store):
     store.templates.add((USER, template))
     assert phone.sync_one("workouts", workout)["status"] == "applied"
     assert store.get("workout", WORKOUT).template_id == template
+    unlinked = {**workout, "template_id": None, "updated_at": LATER}
+    assert phone.sync_one("workouts", unlinked)["status"] == "applied"
+    assert store.get("workout", WORKOUT).template_id is None
 
 
 # ---------------------------------------------------------------- whole requests and safety

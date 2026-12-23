@@ -119,13 +119,14 @@ stay as they are, and readers skip children of a deleted parent.
 In `backend/app/domain/`, using the exercise's definition from the library file or `exercises`:
 - `exercise_id` is a library slug or one of this user's custom exercises (deleted ones count, since
   old workouts still point at them); `based_on_exercise_id` is a library slug (`unknown_exercise`
-  otherwise). If the library file is missing, the server refuses to start.
+  otherwise, or `invalid` when it isn't shaped like a slug, such as a custom exercise's UUID). If the library file is missing, the server refuses to start.
 - `side` is required on a unilateral exercise and null otherwise.
 - `weight_kg` is negative only on `bodyweight` exercises (assistance).
 - `time_zone` is a real IANA name.
 
 A tombstone skips the `side` and `weight_kg` checks, so a bad row can always be deleted. Name length
-and duplicate names stay OvraCore's rules; the server applies only the tables' checks to a name.
+and duplicate names stay OvraCore's rules; the server applies only the tables' checks to a name, except
+that a name of only tabs or line breaks also counts as empty, as it does in OvraCore.
 
 **Custom exercises with logged sets.** Once a custom exercise is used in a stored workout,
 `load_type` and `is_unilateral` can't change (`locked_field`). They decide what `weight_kg` and `side`
