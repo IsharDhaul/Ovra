@@ -32,13 +32,83 @@ CUSTOM_EXERCISE = "00000000-0000-4000-8000-000000000101"
 WORKOUT = "00000000-0000-4000-8000-000000000201"
 BENCH_SET = "00000000-0000-4000-8000-000000000402"
 
+# Not in the fixture: every exercise named in fixtures/ has to be in the library.
+CUSTOM_PART: dict[str, list[dict[str, Any]]] = {
+    "exercises": [
+        {
+            "id": "00000000-0000-4000-8000-000000000101",
+            "name": "Single-arm cable press",
+            "is_custom": True,
+            "primary_muscles": ["chest"],
+            "secondary_muscles": ["triceps", "front_delts"],
+            "equipment": "cable",
+            "movement_pattern": "horizontal_push",
+            "load_type": "external",
+            "is_unilateral": True,
+            "based_on_exercise_id": "barbell_bench_press",
+            "created_at": "2026-12-01T18:00:00.000Z",
+            "updated_at": "2026-12-01T18:00:00.000Z",
+            "deleted_at": None,
+        }
+    ],
+    "workout_exercises": [
+        {
+            "id": "00000000-0000-4000-8000-000000000303",
+            "workout_id": "00000000-0000-4000-8000-000000000201",
+            "exercise_id": "00000000-0000-4000-8000-000000000101",
+            "position": 2,
+            "superset_group": None,
+            "notes": "",
+            "created_at": "2026-12-21T22:33:00.000Z",
+            "updated_at": "2026-12-21T22:33:00.000Z",
+            "deleted_at": None,
+        }
+    ],
+    "sets": [
+        {
+            "id": "00000000-0000-4000-8000-000000000406",
+            "workout_exercise_id": "00000000-0000-4000-8000-000000000303",
+            "position": 0,
+            "kind": "working",
+            "entered_unit": "lb",
+            "weight_kg": 20.41165665,
+            "reps": 12,
+            "rir": 2,
+            "side": "left",
+            "completed_at": "2026-12-21T22:46:07.120Z",
+            "created_at": "2026-12-21T22:46:07.120Z",
+            "updated_at": "2026-12-21T22:46:07.120Z",
+            "deleted_at": None,
+        },
+        {
+            "id": "00000000-0000-4000-8000-000000000407",
+            "workout_exercise_id": "00000000-0000-4000-8000-000000000303",
+            "position": 0,
+            "kind": "working",
+            "entered_unit": "lb",
+            "weight_kg": 20.41165665,
+            "reps": 11,
+            "rir": 1,
+            "side": "right",
+            "completed_at": "2026-12-21T22:47:07.120Z",
+            "created_at": "2026-12-21T22:47:07.120Z",
+            "updated_at": "2026-12-21T22:47:07.120Z",
+            "deleted_at": None,
+        },
+    ],
+}
+
 
 def new_id(n: int) -> str:
     return f"00000000-0000-4000-9000-{n:012d}"
 
 
 def push_day() -> dict[str, list[dict[str, Any]]]:
-    return json.loads(FIXTURE.read_text())["batch"]
+    """The shared fixture plus a one-arm custom exercise, logged left and right."""
+    batch = json.loads(FIXTURE.read_text())["batch"]
+    for name, records in copy.deepcopy(CUSTOM_PART).items():
+        batch[name] += records
+    return batch
 
 
 def find(batch: dict[str, list[dict[str, Any]]], record_id: str) -> dict[str, Any]:

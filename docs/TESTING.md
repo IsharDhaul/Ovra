@@ -32,7 +32,7 @@ Both sides read the same JSON. Python: `backend/tests/conftest.py` fixtures `dem
 | `demo_lifter.json` | 23-year-old intermediate male, cutting, displays lb, New York | 225 lb bench stored as 102.06 kg, a food log at 00:30, sleep across the DST change, Apple SDNN plus Whoop and Oura RMSSD on the same day, 14 weigh-ins |
 | `demo_minor.json` | 17-year-old female, cutting, asks for a 600 kcal deficit, turns 18 on 2027-03-02 | Under-18 clamp, birthday edge |
 | `new_user.json` | Onboarded, nothing logged, kg, Berlin, `de_DE` | Empty states, divide-by-zero, comma decimals, non-US time zone |
-| `training_sync.json` | One Push session as the phone sends it (contract 0.2.0 shapes) | 225 lb bench, assisted and plain pull-ups, a one-arm custom exercise with left and right sets |
+| `training_sync.json` | One Push session as the phone sends it (contract 0.2.0 shapes) | 225 lb bench, assisted and plain pull-ups; library exercises only (`backend/tests/sync_fakes.py` adds a custom one) |
 
 Changing an existing fixture value is tier 3 if any test reads it; add a new fixture instead.
 

@@ -1,28 +1,7 @@
 {
-  "_about": "One Push session as the phone sends it to POST /v1/sync/workouts, in the shapes of docs/contracts/training-model.md 0.2.0. 225 lb bench, assisted and plain pull-ups, and a one-arm custom exercise. Not a real person.",
+  "_about": "One Push session as the phone sends it to POST /v1/sync/workouts, in the shapes of docs/contracts/training-model.md 0.2.0: 225 lb bench, assisted and plain pull-ups. Library exercises only, like every shared fixture; backend/tests/sync_fakes.py adds a custom one. Not a real person.",
   "batch": {
-    "exercises": [
-      {
-        "id": "00000000-0000-4000-8000-000000000101",
-        "name": "Single-arm cable press",
-        "is_custom": true,
-        "primary_muscles": [
-          "chest"
-        ],
-        "secondary_muscles": [
-          "triceps",
-          "front_delts"
-        ],
-        "equipment": "cable",
-        "movement_pattern": "horizontal_push",
-        "load_type": "external",
-        "is_unilateral": true,
-        "based_on_exercise_id": "barbell_bench_press",
-        "created_at": "2026-12-01T18:00:00.000Z",
-        "updated_at": "2026-12-01T18:00:00.000Z",
-        "deleted_at": null
-      }
-    ],
+    "exercises": [],
     "workouts": [
       {
         "id": "00000000-0000-4000-8000-000000000201",
@@ -57,17 +36,6 @@
         "notes": "",
         "created_at": "2026-12-21T22:32:00.000Z",
         "updated_at": "2026-12-21T22:32:00.000Z",
-        "deleted_at": null
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000303",
-        "workout_id": "00000000-0000-4000-8000-000000000201",
-        "exercise_id": "00000000-0000-4000-8000-000000000101",
-        "position": 2,
-        "superset_group": null,
-        "notes": "",
-        "created_at": "2026-12-21T22:33:00.000Z",
-        "updated_at": "2026-12-21T22:33:00.000Z",
         "deleted_at": null
       }
     ],
@@ -145,36 +113,6 @@
         "completed_at": "2026-12-21T22:45:07.120Z",
         "created_at": "2026-12-21T22:45:07.120Z",
         "updated_at": "2026-12-21T22:45:07.120Z",
-        "deleted_at": null
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000406",
-        "workout_exercise_id": "00000000-0000-4000-8000-000000000303",
-        "position": 0,
-        "kind": "working",
-        "entered_unit": "lb",
-        "weight_kg": 20.41165665,
-        "reps": 12,
-        "rir": 2,
-        "side": "left",
-        "completed_at": "2026-12-21T22:46:07.120Z",
-        "created_at": "2026-12-21T22:46:07.120Z",
-        "updated_at": "2026-12-21T22:46:07.120Z",
-        "deleted_at": null
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000407",
-        "workout_exercise_id": "00000000-0000-4000-8000-000000000303",
-        "position": 0,
-        "kind": "working",
-        "entered_unit": "lb",
-        "weight_kg": 20.41165665,
-        "reps": 11,
-        "rir": 1,
-        "side": "right",
-        "completed_at": "2026-12-21T22:47:07.120Z",
-        "created_at": "2026-12-21T22:47:07.120Z",
-        "updated_at": "2026-12-21T22:47:07.120Z",
         "deleted_at": null
       }
     ]
