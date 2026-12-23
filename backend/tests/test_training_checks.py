@@ -132,3 +132,27 @@ def test_a_rejected_rename_does_not_hold_back_sets(synced):
     edit = {**find(push_day(), LEFT_SET), "reps": 9, "updated_at": LATER}
     results = synced.sync({"exercises": [renamed], "sets": [edit]})
     assert [r["status"] for r in results] == ["rejected", "applied"]
+
+
+def test_sets_of_an_already_logged_exercise_never_wait(synced):
+    """Its meaning is locked, so the edit can only be refused and the stored definition holds."""
+    changed = custom(is_unilateral=False, updated_at="2027-06-01T00:00:00Z")
+    edit = {**find(push_day(), LEFT_SET), "reps": 9, "updated_at": LATER}
+    results = synced.sync({"exercises": [changed], "sets": [edit]})
+    assert [r["status"] for r in results] == ["rejected", "applied"]
+
+
+@pytest.mark.parametrize("ahead_first", [True, False])
+def test_waiting_does_not_depend_on_the_order_of_exercise_edits(store, ahead_first):
+    phone = Phone(store)
+    batch = push_day()
+    [exercise] = batch["exercises"]
+    two_sided = {**exercise, "is_unilateral": False}
+    phone.sync({"exercises": [two_sided]})
+    edits = [
+        {**exercise, "updated_at": "2027-06-01T00:00:00Z"},
+        {**two_sided, "name": "Cable press", "updated_at": LATER},
+    ]
+    results = phone.sync({**batch, "exercises": edits if ahead_first else edits[::-1]})
+    [left] = [r for r in results if r["id"] == LEFT_SET]
+    assert (left["code"], left["retry"]) == ("missing_parent", True)

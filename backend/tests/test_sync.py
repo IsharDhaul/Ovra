@@ -260,6 +260,9 @@ def test_odd_json_in_one_record_does_not_block_the_rest(phone, store):
     results = phone.client.post(URL, content=body).json()["results"]
     assert statuses(results) == ["rejected", "rejected", "applied"]
     assert results[0]["field"] == "reps"
+    nested = good.replace(new_id(1), new_id(4)).replace('"rir": 2', '"rir": {"a": 1, "a": 2}')
+    [result] = phone.client.post(URL, content=f'{{"sets": [{nested}]}}').json()["results"]
+    assert (result["status"], result["field"]) == ("rejected", "rir")
     twice = phone.client.post(URL, content=f'{{"sets": [{good}], "sets": []}}')
     assert twice.status_code == 422
 
