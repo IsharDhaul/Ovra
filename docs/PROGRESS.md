@@ -4,6 +4,7 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
+- 2026-12-23 · `training-schema` (#12): migrations, owner-only RLS, static migration checker · `templates` (#18): Template types, Push/Pull/Legs, template comparison
 - 2026-12-21 · `prs-and-e1rm`: estimated 1RM and PR detection in OvraCore (#17)
 - 2026-12-21 · Merge approvals: `scripts/approve_pr.py` lets Ishar approve tier 2/3 PRs for Claude to merge; hook change in PR description awaits Ishar
 - 2026-12-21 · `units`: kg/lb conversion, rounding to the lifter's step, Step type in OvraCore (#11)
@@ -15,8 +16,8 @@ Keep it short: one line per item, link the spec or PR.
 - 2026-12 · Stack and product decisions (docs/DECISIONS.md)
 
 ## In progress
-- WT1 · `progression-rules`: built on `feat/progression-rules` (ProgressionRule type, default rule and steps, per-exercise overrides), PR open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
-- WT2 · exercise-library: 80-exercise library, Exercise types and custom exercises in OvraCore; PR open, waiting for Ishar ([spec](features/exercise-library.md))
+- WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
+- WT3 · `workout-sync`: spec approved; build starts from main now that #12 is merged ([spec](features/workout-sync.md))
 
 ## Blocked
 - iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
