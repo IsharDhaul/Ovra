@@ -1,9 +1,9 @@
 ---
-name: ship
+name: ovra-ship
 description: Run all of Ovra's gates for the current branch, then push and open the pull request; merge it only if it is tier 1. Use when a feature or fix is finished, or when asked to ship, open a PR or merge.
 ---
 
-# Ship
+# Ovra ship
 
 Stop at the first gate that fails and fix it; never skip one.
 
@@ -15,7 +15,7 @@ Stop at the first gate that fails and fix it; never skip one.
    | `ios/` | `make test-core test-ios lint-ios`, and qa-ios if any screen changed |
    | `backend/`, `fixtures/` | `make lint-backend test-backend` |
    | `scripts/` | `make test-scripts` |
-   Then the review skill: both stages PASS.
+   Then the ovra-review skill: both stages PASS.
 3. **Docs.** docs/PROGRESS.md updated (move the item to Done). DECISIONS.md if anything was decided.
    BUGS.md entry closed for a fix. Spec checkboxes ticked.
 4. **Tier.** `make pr-tier`. Paste the output.

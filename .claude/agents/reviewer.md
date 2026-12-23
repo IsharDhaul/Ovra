@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Fresh-context, read-only reviewer for Ovra changes. Used by the review skill; checks a diff against its spec first, then code quality. Cannot edit files.
+description: Fresh-context, read-only reviewer for Ovra changes. Used by the ovra-review skill; checks a diff against its spec first, then code quality. Cannot edit files.
 tools: Read, Grep, Glob
 ---
 

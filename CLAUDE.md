@@ -33,7 +33,7 @@ make lint-backend       ruff check + format check (backend and scripts)
 make test-scripts       tests for repo tooling
 make pr-tier            this branch's PR tier and why
 ```
-These are references, not a checklist: run the narrowest test while working, the full gates in ship.
+These are references, not a checklist: run the narrowest test while working, the full gates in ovra-ship.
 For the simulator prefer MobileBuildMCP tools (`build_sim`, `test_sim`, `build_run_sim`, `snapshot_ui`,
 `tap`, `screenshot`) over raw xcodebuild. Hooks only block unsafe actions (main, force-push, secrets,
 signing files, Claude's own settings); everything else is yours, and Ishar reviews at the merge.
@@ -61,22 +61,22 @@ Never break these. The reviewer checks every PR against them; changing one or it
 - Every fix ships with a regression test that fails without the fix.
 - Never delete, skip or loosen a test, or change an assertion to match wrong output, to pass a check.
 - Evidence before "done": show the command output that proves it. No claims without proof.
-- A fresh-context reviewer checks every change: spec first, then code (review skill).
+- A fresh-context reviewer checks every change: spec first, then code (ovra-review skill).
 Bugs: use the investigate skill. Known risks R1–R11 and their tests: docs/TESTING.md.
 
 ## Definition of done
 All of these, each shown with its output:
 - every acceptance criterion in docs/features/<slug>.md has its named test, seen failing, now passing
-- the gates for the changed areas pass (ship skill lists them); lint clean
+- the gates for the changed areas pass (ovra-ship skill lists them); lint clean
 - qa-ios ran on the simulator for any UI change and found no new open bugs
-- review skill: SPEC PASS and CODE PASS
+- ovra-review skill: SPEC PASS and CODE PASS
 - docs/PROGRESS.md updated; DECISIONS.md and BUGS.md updated when something was decided or fixed
 - `git diff --stat origin/main` shows only files in the spec's scope
 
 ## Feature workflow
 spec (copy docs/features/_TEMPLATE.md) → plan-review skill → branch `feat/<slug>` → failing tests,
 committed → minimal code to pass (logic in OvraCore first, UI last) → refactor green → qa-ios →
-review → ship. Tier 3 waits for Ishar's okay on the spec before the branch starts.
+ovra-review → ovra-ship. Tier 3 waits for Ishar's okay on the spec before the branch starts.
 Swift conventions: docs/SWIFT.md.
 
 ## UI work

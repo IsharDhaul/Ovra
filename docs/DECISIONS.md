@@ -5,6 +5,7 @@ one that says which it replaces.
 
 | Date | Decision | Options considered | Why |
 |---|---|---|---|
+| 2026-12-23 | Project skills `ship` and `review` renamed `ovra-ship` and `ovra-review`; new project skills get an `ovra-` name | Uninstall gstack's `review`; keep the names and run the steps by hand | Claude Code's built-in `/ship` and gstack's global `review` hid the project skills, so goals that named them could never be met |
 | 2026-12-21 | An exercise without its own rule takes rep range, effort and add-at from the lifter's default, and its step from the equipment (list in docs/features/progression-rules.md) | Use the default rule's stored step where it fits; a step setting per kind of equipment | One stored step can't fit barbells, dumbbells and machines; no contract change |
 | 2026-12-21 | Reaching the add-weight reps on the first working set is enough; logged RIR never blocks it, and add-at may be any value from the bottom of the range to 30 | Gate on logged RIR; add-at only at or above the top of the range | RIR is optional and often missing; lifters can run classic double progression |
 | 2026-12-21 | Default (Ishar may overrule): an exercise appears at most once in a template, and doing it twice in a workout adds its rounds together | Allow repeats and match by occurrence | One exercise, one row keeps "Update the template too?" simple; allowing repeats later breaks nothing |
