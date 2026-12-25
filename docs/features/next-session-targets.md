@@ -66,13 +66,14 @@ public struct NextSessionTarget: Equatable, Sendable {
 - **No larger size:** the largest size, for one more rep than last time.
 - **Always loadable (contract):** an unloadable weight rounds to the nearest loadable one, halfway to
   the lighter load. One exception: an external load that would round to 0 or less keeps the logged weight,
-  because "0 lb" is not a suggestion.
+  because "0 lb" is not a suggestion. It is given in the step's unit to two decimals (1 kg on an lb step
+  is 2.2 lb), the only case where a suggestion can be a converted number.
 - **Bodyweight exercises:** weight is the added weight, so assistance goes −40 → −35 → … → 0 → +5. A
   `next_available` step lists added weights, never assistance or "nothing added". So at 0 or below,
   the weight moves by the default bodyweight step (5 lb / 2.5 kg) up to 0, and the first increase
   from 0 is the smallest size.
 - **Unit:** the suggestion is in the step's unit, which is the lifter's display unit when the rule is
-  resolved. It is never a converted number.
+  resolved. It is never a converted number, apart from the exception above.
 
 ## Product rules that apply
 - [x] 1 No model arithmetic — the suggested weight and reps are computed only here; the coach and
@@ -123,6 +124,8 @@ dumbbell shoulder press 60 lb × 10 in w-0001 only). Other cases build sets in t
 - [x] AC8 Given a 5 lb total step and 6 reps, when 222 lb was lifted, then 220 lb is suggested; when
   2.5 lb was lifted, exactly 2.5 lb (with 9 reps, 5 lb)
   → `OvraCoreTests/NextSessionTargetTests/suggestionsAreLoadableAndNeverZeroForAnExternalLoad()`
+- [x] AC8b Given a 5 lb total step, when 1 kg × 6 was lifted, then 2.2 lb is suggested, not 2.2046…
+  → `OvraCoreTests/NextSessionTargetTests/keptLightLoadFromTheOtherUnitIsRoundedToHundredths()`
 - [x] AC9 Given pull-ups with a 5 lb total step and 9 reps, when the added weight was −40, −5, 0 or
   20 lb, then the suggestion is −35, 0, 5 or 25 lb; with 6 reps at 0, it stays 0
   → `OvraCoreTests/NextSessionTargetTests/bodyweightMovesFromAssistanceToAddedWeight()`

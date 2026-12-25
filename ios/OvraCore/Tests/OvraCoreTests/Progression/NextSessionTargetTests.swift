@@ -101,6 +101,15 @@ import Testing
         }
     }
 
+    @Test func keptLightLoadFromTheOtherUnitIsRoundedToHundredths() throws {
+        let rule = ProgressionRule.standard(step: try Step(.total(5), unit: .lb))
+        let oneKilogram = StrengthSet(
+            exerciseID: "lift", side: nil, kind: .working, loadType: .external,
+            weight: try #require(Weight(kilograms: 1)), reps: 6)
+        let result = suggest(rule, [session([oneKilogram])])
+        #expect(result?.weight == LoadableWeight(value: 2.2, unit: .lb))
+    }
+
     @Test func bodyweightMovesFromAssistanceToAddedWeight() throws {
         let rule = ProgressionRule.standard(step: try Step(.total(5), unit: .lb))
         let cases: [(added: Double, reps: Int, suggested: Double)] = [
