@@ -168,3 +168,9 @@ None block the build. Each has a safe default built in; Ishar may overrule any o
    moves `add_weight_at_reps`. It matters for the starters: `cable_face_pull` is 12–15, but the default
    rule adds weight at 9. Until then the logger must not show a template range beside a suggestion.
 5. **Long breaks:** default, the last session counts however old it is.
+6. **Loads below the smallest listed size** (found in review): default, the plain nearest and next rules
+   apply. With 5 lb the smallest dumbbell, 2.5 lb × 6 suggests 5 lb × 7, and 2.5 lb × 9 suggests 10 lb,
+   skipping 5. The alternative is to keep the logged load and make the smallest size the first
+   increase. A lifter who lists their own dumbbells never meets this.
+7. **Wording elsewhere:** the light-load exception (AC8, AC8b) isn't in the `LoadableWeight` comment or
+   `docs/DECISIONS.md`, both outside this feature's files. Update them if Ishar keeps the exception.
