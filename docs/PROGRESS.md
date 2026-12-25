@@ -25,6 +25,7 @@ Keep it short: one line per item, link the spec or PR.
 
 ## Blocked
 - iOS app work: needs Xcode installed and `ios/Ovra.xcodeproj` created (Ishar + Claude, wave 2 setup session)
+- Required CI check on `main`: PRs are required and force-push is off, but no check is. Requiring `backend` as it is would hold docs-only PRs, because its path filter skips them (workflow change + GitHub settings, Ishar)
 - Simulator QA: needs Xcode 26 with an iPhone 17 simulator
 - DB-backed tests: deferred by choice; migrations are checked statically until a Supabase project or local `supabase start` exists
 
