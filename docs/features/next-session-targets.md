@@ -5,7 +5,7 @@
 | Slug | `next-session-targets` |
 | Phase | 1 |
 | Tier | 2 (`ios/OvraCore/Sources/OvraCore/Progression/`, its tests and docs; no `Rules/`, no supabase) |
-| Status | reviewed (2026-12-24; open questions carry safe defaults, per the goal) |
+| Status | reviewed 2026-12-24, building (open questions carry safe defaults, per the goal) |
 | Branch | `feat/next-session-targets` (from `origin/main` at 3bb75ad) |
 
 ## Summary
@@ -99,37 +99,37 @@ public struct NextSessionTarget: Equatable, Sendable {
 Tests live in `ios/OvraCore/Tests/OvraCoreTests/Progression/NextSessionTargetTests.swift`. AC1–AC3 and
 AC5 read `fixtures/demo_lifter.json` (lb lifter; bench 225 lb: first set 8 in w-0001, 9 in w-0002;
 dumbbell shoulder press 60 lb × 10 in w-0001 only). Other cases build sets in the test.
-- [ ] AC1 Given the demo lifter and the default rule, when bench's first working set was 9 at 225 lb
+- [x] AC1 Given the demo lifter and the default rule, when bench's first working set was 9 at 225 lb
   (w-0002), then the suggestion is **230 lb × 5**, add weight; and when it was 8 (w-0001), 225 lb × 9,
   add reps → `OvraCoreTests/NextSessionTargetTests/defaultRuleOnTheDemoLiftersBench()`
-- [ ] AC2 Given a custom rule (3–5 reps, add weight at 6), when bench's first working set was 8 at
+- [x] AC2 Given a custom rule (3–5 reps, add weight at 6), when bench's first working set was 8 at
   225 lb (w-0001), then the suggestion is 230 lb × 3 where the default rule gives 225 lb × 9; after
   w-0002 it is 230 lb × 3 where the default gives 230 lb × 5
   → `OvraCoreTests/NextSessionTargetTests/customRuleGivesADifferentSuggestion()`
-- [ ] AC3 Given the demo lifter's 102.06 kg × 9, when the rule is resolved for their display unit (lb),
+- [x] AC3 Given the demo lifter's 102.06 kg × 9, when the rule is resolved for their display unit (lb),
   then the suggestion is exactly 230 lb; when resolved for kg, exactly 105 kg (102.06 shows as 102.5)
   → `OvraCoreTests/NextSessionTargetTests/progressionIncrementUsesDisplayUnit()`
-- [ ] AC4 Given the default rule and 100 lb, when the first working set was 3, 4, 5 or 8 reps, then the
+- [x] AC4 Given the default rule and 100 lb, when the first working set was 3, 4, 5 or 8 reps, then the
   suggestion is 100 lb × 5, 5, 6 or 9; with 0 reps, × 5
   → `OvraCoreTests/NextSessionTargetTests/holdingWeightAimsForOneMoreRepWithinTheRule()`
-- [ ] AC5 Given the demo history in either order, then bench uses w-0002 and the shoulder press, absent
+- [x] AC5 Given the demo history in either order, then bench uses w-0002 and the shoulder press, absent
   from w-0002, uses w-0001 (60 → 65 lb × 5); with `date` at w-0002's start, bench uses w-0001; of
   two sessions at one instant, the greater `id` is used in either order
   → `OvraCoreTests/NextSessionTargetTests/latestEarlierSessionWithTheExerciseIsTheBasis()`
-- [ ] AC6 Given no sessions, only warm-ups, or only another exercise, then the suggestion is nil
+- [x] AC6 Given no sessions, only warm-ups, or only another exercise, then the suggestion is nil
   → `OvraCoreTests/NextSessionTargetTests/noWorkingSetMeansNoSuggestion()`
-- [ ] AC7 Given dumbbells [50, 60] lb and 60 lb × 10, then the suggestion is 60 lb × 11, no heavier
+- [x] AC7 Given dumbbells [50, 60] lb and 60 lb × 10, then the suggestion is 60 lb × 11, no heavier
   load → `OvraCoreTests/NextSessionTargetTests/topOfTheRackAddsRepsInstead()`
-- [ ] AC8 Given a 5 lb total step and 6 reps, when 222 lb was lifted, then 220 lb is suggested; when
+- [x] AC8 Given a 5 lb total step and 6 reps, when 222 lb was lifted, then 220 lb is suggested; when
   2.5 lb was lifted, exactly 2.5 lb (with 9 reps, 5 lb)
   → `OvraCoreTests/NextSessionTargetTests/suggestionsAreLoadableAndNeverZeroForAnExternalLoad()`
-- [ ] AC9 Given pull-ups with a 5 lb total step and 9 reps, when the added weight was −40, −5, 0 or
+- [x] AC9 Given pull-ups with a 5 lb total step and 9 reps, when the added weight was −40, −5, 0 or
   20 lb, then the suggestion is −35, 0, 5 or 25 lb; with 6 reps at 0, it stays 0
   → `OvraCoreTests/NextSessionTargetTests/bodyweightMovesFromAssistanceToAddedWeight()`
-- [ ] AC10 Given pull-ups with sizes [10, 20] lb, when 0 was added, then 6 reps suggests 0 and 9 reps
+- [x] AC10 Given pull-ups with sizes [10, 20] lb, when 0 was added, then 6 reps suggests 0 and 9 reps
   suggests 10; when −40, 6 reps suggests −40 and 9 reps −35
   → `OvraCoreTests/NextSessionTargetTests/bodyweightWithListedSizesStartsFromNothingAdded()`
-- [ ] AC11 Given a one-arm exercise at 50 lb with left 9 and right 8 reps, then left is 55 lb × 5 and
+- [x] AC11 Given a one-arm exercise at 50 lb with left 9 and right 8 reps, then left is 55 lb × 5 and
   right is 50 lb × 9; with side nil there is no suggestion
   → `OvraCoreTests/NextSessionTargetTests/eachSideGetsItsOwnSuggestion()`
 

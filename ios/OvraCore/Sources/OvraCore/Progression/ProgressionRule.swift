@@ -75,11 +75,10 @@ public struct ProgressionRule: Hashable, Sendable {
     public func callsForMoreWeight(
         in session: StrengthSession, exerciseID: String, side: Side?
     ) -> Bool {
-        let firstWorkingSet = session.sets.first {
-            $0.kind == .working && $0.exerciseID == exerciseID && $0.side == side
+        guard let first = session.firstWorkingSet(exerciseID: exerciseID, side: side) else {
+            return false
         }
-        guard let firstWorkingSet else { return false }
-        return firstWorkingSet.reps >= addWeightAtReps
+        return first.reps >= addWeightAtReps
     }
 }
 
