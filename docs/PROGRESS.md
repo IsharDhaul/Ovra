@@ -21,6 +21,7 @@ Keep it short: one line per item, link the spec or PR.
 
 ## In progress
 - WT3 · `workout-sync` (tier 3): part (a), endpoint and merge rule, merged (#21); part (b), `workout-sync-store` (Postgres store, per-user transaction), PR open. DB1–DB6 are written but have never run: they need a local Supabase, and must pass before real logs ([spec](features/workout-sync.md))
+- WT2 · `food-search` (backend only, tier 3: nutrient rules and one new environment variable name): spec reviewed, waiting for Ishar's okay; no code yet ([spec](features/food-search.md))
 - WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
 
 ## Blocked
