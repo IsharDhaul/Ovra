@@ -5,7 +5,7 @@
 | Slug | `workout-sync` (second half of `backend-and-sync` in docs/FEATURES.md; `training-schema` is the first) |
 | Phase | 1 (wave 1, Worktree 3) |
 | Tier | 3: `backend/app/auth/`, `backend/.env.example`, `.github/`. Ishar approves this spec before any code. |
-| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); part (a) built, PR open; part (b) not started |
+| Status | approved by Ishar 2026-12-21 (all six recommendations accepted); part (a) merged (#21); part (b) built, PR open; DB1–DB6 written but **never run** |
 | Branch | `feat/workout-sync`, then `feat/workout-sync-store` (two PRs, see Open questions); cut from `feat/training-schema` (PR #12); rebased onto `main` once #12 merges |
 
 ## Summary
@@ -244,7 +244,7 @@ rows and simulates refusals; it never decides who wins. `training_sync.json` is 
 **Who is calling, and safety**
 - [x] AC23 Given no token, a wrong token, or `OVRA_ENV` unset, then `401` and the store is never called → `test_dev_auth.py::test_sync_needs_the_dev_token_in_development`
 - [x] AC24 Given a dev variable outside development, only one of the two in development, or a token under 32 characters, then the server refuses to start and the message does not contain the token → `test_dev_auth.py::test_dev_auth_cannot_be_on_in_production`
-- [ ] AC25 Given a recording database connection, then the first statements are the role, the user's claim and the lock, all transaction-local, before any table is touched → `test_sync_store_sql.py::test_every_transaction_becomes_the_user_first`
+- [x] AC25 Given a recording database connection, then the first statements are the role, the user's claim and the lock, all transaction-local, before any table is touched → `test_sync_store_sql.py::test_every_transaction_becomes_the_user_first`
 - [x] AC26 Given 501 records or a body over 1 MiB, then `413`; given invalid JSON or an unknown list, then `422`; nothing is stored → `test_sync.py::test_bad_requests_store_nothing`
 - [x] AC27 Given the store loses its connection midway, then `503`, nothing is stored, and the same batch succeeds afterwards → `test_sync.py::test_database_failure_stores_nothing_and_can_be_retried`
 - [x] AC28 Given a rejected record with a recognisable note and weight, then neither appears in the answer or the logs → `test_sync.py::test_logged_values_never_appear_in_errors_or_logs`
@@ -279,7 +279,21 @@ None: no screens. Verified by commands, with output pasted in the PR:
 4. The PR states plainly that DB1–DB6 have **not** run, unless a database exists by then.
 
 ## Open questions
-None block this PR. Defaults chosen while building part (a), which Ishar may overrule:
+None block either PR. Defaults chosen while building part (b), which Ishar may overrule:
+- If a table refuses a value the service let through, that record is `invalid` with no `field`, the
+  rest are stored, and the server logs the error code. It means the two sets of checks have drifted.
+- Any database error that isn't clearly about one row (missing grants, a user who isn't in
+  `auth.users`, a deadlock) answers `503`. The phone keeps everything; it never gives up on a record
+  because the server is set up wrongly.
+- "This id is another user's" is recognised from Postgres's error code and its English wording. In
+  another language it would answer `503`, not lose anything.
+- Every query also filters by user, on top of row-level security.
+- A `DATABASE_URL` switches the store on; without one the endpoint still answers `503`. The login in
+  it must be allowed to become `authenticated`, as Supabase's `postgres` login is.
+- DB1–DB6 have never run, because this Mac has no database. **Don't set `DATABASE_URL` for real logs
+  until they and `training-schema`'s D1–D9 have passed.**
+
+Defaults chosen while building part (a), which Ishar may overrule:
 - A rejection for a field name the contract doesn't have (such as `user_id`) has no `field`. The
   name is the sender's own text, and answers and logs never repeat that.
 - A blank setting counts as unset, for every backend setting. Otherwise a freshly copied example env
