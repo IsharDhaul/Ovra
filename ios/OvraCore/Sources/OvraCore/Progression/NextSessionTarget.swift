@@ -63,10 +63,10 @@ private struct Loads {
             heavier = same.value == 0 ? step.nearest(to: same.weight) : jump.next(after: set.weight)
         case (.external, _)
         where set.weight.kilograms > 0 && step.nearest(to: set.weight).value <= 0:
-            // Too light for the step to describe. It was lifted, so it can be loaded again.
-            let logged = LoggedWeight.displayValue(
-                of: set.weight, enteredIn: step.unit, shownIn: step.unit, step: step)
-            same = LoadableWeight(value: logged, unit: step.unit)
+            // Too light for the step to describe. It was lifted, so it can be loaded again. Two
+            // decimals, because it may have been typed in the other unit.
+            let hundredths = (set.weight.value(in: step.unit) * 100).rounded()
+            same = LoadableWeight(value: hundredths / 100, unit: step.unit)
             heavier = step.next(after: set.weight)
         default:
             same = step.nearest(to: set.weight)
