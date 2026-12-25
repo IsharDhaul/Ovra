@@ -21,7 +21,7 @@ Keep it short: one line per item, link the spec or PR.
 
 ## In progress
 - WT3 · `workout-sync` (tier 3): part (a), endpoint and merge rule, merged (#21); part (b), `workout-sync-store` (Postgres store, per-user transaction), PR open. DB1–DB6 are written but have never run: they need a local Supabase, and must pass before real logs ([spec](features/workout-sync.md))
-- WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
+- WT1 · `next-session-targets` (tier 2): suggested weight and reps from each exercise's rule and past sets, OvraCore only; PR open for Ishar. `progression-rules` merged (#19). Wave 1's WT1 is done after this ([spec](features/next-session-targets.md))
 
 ## Blocked
 - iOS app work: needs Xcode installed and `ios/Ovra.xcodeproj` created (Ishar + Claude, wave 2 setup session)

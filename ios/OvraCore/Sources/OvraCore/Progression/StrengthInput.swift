@@ -63,6 +63,11 @@ public struct StrengthSession: Sendable, Equatable {
         self.sets = sets
     }
 
+    /// The set progression is judged on: the first working set of this exercise (and side).
+    func firstWorkingSet(exerciseID: String, side: Side?) -> StrengthSet? {
+        sets.first { $0.kind == .working && $0.exerciseID == exerciseID && $0.side == side }
+    }
+
     /// The calendar day the session started on, in its own time zone (not the phone's).
     var localDay: CalendarDay {
         var calendar = Calendar(identifier: .gregorian)
