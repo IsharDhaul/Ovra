@@ -4,7 +4,10 @@ Every goal loop updates this file as its last step. Newest first within each sec
 Keep it short: one line per item, link the spec or PR.
 
 ## Done
-- 2026-12-23 · Project skills renamed `ovra-ship` and `ovra-review`: built-in `/ship` and gstack's `review` were hiding them and stalling goals
+- 2026-12-23 · `workout-sync` part (a) (#21): sync endpoint, later-edit-wins, dev-only sign-in; answers 503 until part (b) ([spec](features/workout-sync.md))
+- 2026-12-23 · `progression-rules` (#19): ProgressionRule type, default rule and steps, per-exercise overrides ([spec](features/progression-rules.md))
+- 2026-12-23 · WT2's wave 1 work finished: `exercise-library` (#10, merged 2026-12-21) and `templates` (#18)
+- 2026-12-23 · Project skills renamed `ovra-ship` and `ovra-review`: built-in `/ship` and gstack's `review` were hiding them and stalling goals (#22)
 - 2026-12-23 · `training-schema` (#12): migrations, owner-only RLS, static migration checker · `templates` (#18): Template types, Push/Pull/Legs, template comparison
 - 2026-12-21 · `prs-and-e1rm`: estimated 1RM and PR detection in OvraCore (#17)
 - 2026-12-21 · Merge approvals: `scripts/approve_pr.py` lets Ishar approve tier 2/3 PRs for Claude to merge; hook change in PR description awaits Ishar
@@ -21,12 +24,12 @@ Keep it short: one line per item, link the spec or PR.
 - WT1 · `progression-rules`: ProgressionRule type, default rule and steps, per-exercise overrides; PR #19 open for Ishar (tier 2); next is `next-session-targets` ([spec](features/progression-rules.md))
 
 ## Blocked
-- iOS work: needs the Xcode project and `ios/OvraCore` package created on the Mac (Ishar + Claude, first session on the Mac)
-- Claude merging tier 1 PRs: needs branch protection on `main` requiring the `backend` check (GitHub settings, Ishar)
-- Simulator QA: needs MobileBuildMCP approved on first launch (`.mcp.json`) and Xcode 26 with an iPhone 17 simulator
+- iOS app work: needs Xcode installed and `ios/Ovra.xcodeproj` created (Ishar + Claude, wave 2 setup session)
+- Simulator QA: needs Xcode 26 with an iPhone 17 simulator
 - DB-backed tests: deferred by choice; migrations are checked statically until a Supabase project or local `supabase start` exists
 
 ## Next
 Phase 1 build plan: docs/PHASE1.md (waves 0–4, three parallel worktrees).
-1. Wave 1 worktrees: WT1 training maths · WT2 exercise library and templates · WT3 backend for training (tier 3)
-2. Xcode and DESIGN.md before wave 2
+1. Ishar: review PR #24, `workout-sync` part (b) (Postgres store); DB1–DB6 have never run
+2. Rest of wave 1: WT1 `next-session-targets`
+3. Xcode and DESIGN.md before wave 2
